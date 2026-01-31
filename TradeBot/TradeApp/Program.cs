@@ -1,7 +1,19 @@
 using TradeApp.Components;
-
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using TradeApp.Data;
+using Microsoft.Extensions.Options;
 var builder = WebApplication.CreateBuilder(args);
-
+// add database context
+builder.Services.AddDbContext<ApplicationDbContext>(option =>
+{
+    option.UseInMemoryDatabase("TradeAppDb");
+});
+// add Default Identity
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+}).AddEntityFrameworksStores<ApplicationDbContext>();
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -21,6 +33,10 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
