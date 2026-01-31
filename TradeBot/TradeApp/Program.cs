@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TradeApp.Components;
 using TradeApp.Components.Account;
 using TradeApp.Data;
-
+using TradeApp.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -22,9 +22,11 @@ builder.Services.AddAuthentication(options =>
     })
     .AddIdentityCookies();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseInMemoryDatabase("TradeAppDB") // use InMemory for simplicity
+   // options.UseSqlite(connectionString)
+    );
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>

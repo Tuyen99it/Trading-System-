@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 using TradeApp.Components.Account.Pages;
 using TradeApp.Components.Account.Pages.Manage;
-using TradeApp.Data;
+using TradeApp.Models;
 
 namespace Microsoft.AspNetCore.Routing;
 

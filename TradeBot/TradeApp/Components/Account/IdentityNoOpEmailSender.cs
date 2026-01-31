@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using TradeApp.Data;
+using TradeApp.Models;
 
 namespace TradeApp.Components.Account;
 
