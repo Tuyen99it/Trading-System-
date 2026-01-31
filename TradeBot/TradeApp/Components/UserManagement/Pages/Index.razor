@@ -1,5 +1,5 @@
 @page "/Users"
-
+@rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
 @using System.Text
 @using System.Text.Encodings.Web
@@ -40,7 +40,7 @@ else{
                 <td>@user.Email</td>
                 <td>Role</td>
                 <td>
-                    <a href="/Account/Manage/PersonalData">Detail</a>
+                    <button type="button"  class="btn btn-link"   @onclick="() => ViewUser(user.Id)"> View </button>
                      <a href="#">Edit</a>
                     <a href="#">Delete</a>
                 </td>
@@ -62,5 +62,12 @@ else{
         users = UserManager.Users.ToList();
 
     }
-
+    @code {
+    void ViewUser(string userId)
+    {
+        Console.WriteLine($"Viewing user with ID: {userId}");
+        NavigationManager.NavigateTo($"/Account/Manage/PersonalData/{userId}");
+    }
+}
+   
 }

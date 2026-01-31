@@ -1,8 +1,8 @@
-﻿@page "/Account/Manage/PersonalData"
+﻿@page "/Account/Manage/PersonalData/{UserId:guid}"
 
 @using Microsoft.AspNetCore.Identity
 @using TradeApp.Data
-
+@using System.Reflection;
 @inject UserManager<ApplicationUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 
@@ -10,33 +10,43 @@
 
 <StatusMessage />
 <h3>Personal Data</h3>
-
-<div class="row">
-    <div class="col-md-6">
-        <p>Your account contains personal data that you have given us. This page allows you to download or delete that data.</p>
-        <p>
-            <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
-        </p>
-        <form action="Account/Manage/DownloadPersonalData" method="post">
-            <AntiforgeryToken />
-            <button class="btn btn-primary" type="submit">Download</button>
+<div class="container text-center">
+    <p>
+        The following personal data is stored about you. You can download this data
+        by clicking the "Download" button. If you want to delete your personal data,
+        click the "Delete" button. <strong>Warning:</strong> Deleting your personal data
+        will also delete your account and you will no longer be able to log in.
+    </p>
+    <div class="row">
+        <form class="col-sm-3" action="Account/Manage/DownloadPersonalData" method="post">
+        <AntiforgeryToken />
+        <button class="btn btn-primary" type="submit">Download</button>
         </form>
-        <p>
+        <p class="col-sm-3">
             <a href="Account/Manage/DeletePersonalData" class="btn btn-danger">Delete</a>
         </p>
     </div>
 </div>
 
 @code {
+    [Parameter]
+    public Guid UserId { get; set; }
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    public List<PropertyInfo> properties = new List<PropertyInfo>();
+    public ApplicationUser? user { get; set; }
     protected override async Task OnInitializedAsync()
     {
-        var user  = await UserManager.GetUserAsync(HttpContext.User);
+        user = await UserManager.FindByIdAsync(UserId.ToString());
         if (user is null)
         {
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
         }
+        properties = typeof(ApplicationUser)
+        .GetProperties(BindingFlags.Public |
+        BindingFlags.NonPublic |
+        BindingFlags.Instance).ToList();
+
     }
 }
