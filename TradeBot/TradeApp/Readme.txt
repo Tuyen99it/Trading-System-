@@ -84,7 +84,7 @@ dotnet ef database update
 options
     .EnableSensitiveDataLogging()
     .LogTo(Console.WriteLine);
-1.3 Create UserManagement 
+3 Create UserManagement 
 - Create ApplicationUserModel
 using Microsoft.AspNetCore.Identity;
 

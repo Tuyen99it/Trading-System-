@@ -1,0 +1,66 @@
+@page "/Users"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using TradeApp.Components.Account.Layout
+@using TradeApp.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>User Management</PageTitle>
+
+<h2>Users Information</h2>
+
+@if(users==null||users.Count==0){
+    <p>There is no user</p>
+}
+else{
+    <table class="table">
+    <thead>
+        <tr>
+            <th scope="col">No</th>
+            <th scope="col">Name</th>
+            <th scope="col">Emal</th>
+            <th scope="col">Role</th>
+            <th scope="col">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{int index=1;}
+        @foreach (var user in users)
+        {
+           string userName = user.UserName?.Contains("@") == true ? user.UserName.Split('@')[0] : user.UserName;
+            <tr>
+                <th scope="row">@index</th>
+                <td>@userName</td>
+                <td>@user.Email</td>
+                <td>Role</td>
+                <td>
+                    <a href="/Account/Manage/PersonalData">Detail</a>
+                     <a href="#">Edit</a>
+                    <a href="#">Delete</a>
+                </td>
+            </tr>
+            index++;
+        }
+
+
+    </tbody>
+</table>
+
+}
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+    private List<ApplicationUser> users = new List<ApplicationUser>();
+    private string? Message;
+    protected override void OnInitialized()
+    {
+        users = UserManager.Users.ToList();
+
+    }
+
+}
