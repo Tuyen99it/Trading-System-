@@ -5,8 +5,21 @@ namespace TradeApp.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+   
+    public DbSet<TradeAccountModel> TradeAccounts { get; set; } = default!;
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        optionsBuilder.UseInMemoryDatabase("TradeAppDB");
+        base.OnModelCreating(builder);
+
+        builder.Entity<TradeAccountModel>()
+            .HasOne(t => t.User)
+            .WithMany(u => u.TradeAccounts)
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<TradeAccountModel>()
+            .HasIndex(t => new { t.UserId, t.AccountName })
+            .IsUnique();
     }
+
 }

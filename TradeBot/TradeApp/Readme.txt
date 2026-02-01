@@ -104,4 +104,30 @@ Components/UserManagement
 + Read
 + Update
 + Delete
-
+4. Create TradeAccountManagement
+- Create TradeAccountModel
++ Id (key Guid)
++ UserId ( many-1)
++ AccountName 
++ TelegramChannelId
++ WebhookUrlConnection
++ MT5UrlConnection
++ IsActive
++ CreateAt
++ UpdateAt
++ IsTelegramConnected { get; set; }
++ bool IsMT5Connected { get; set; }
++ LastWebhookReceivedAt 
++ LastMT5PingAt 
+- TradeAccount with User is many-one relationship
+1. Create TradeAccountModel
+Models/TradeAccountModel
+- Create relationship with ApplicationUser
+ApplicationUser:
+public class ApplicationUser : IdentityUser
+{
+     // One user → many trade accounts
+    public ICollection<TradeAccount> TradeAccounts { get; set; }
+        = new List<TradeAccount>();
+}
+- Config relationship

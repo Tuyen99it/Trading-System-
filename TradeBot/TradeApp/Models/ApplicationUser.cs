@@ -1,9 +1,14 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace TradeApp.Models;
-
-// Add profile data for application users by adding properties to the ApplicationUser class
-public class ApplicationUser : IdentityUser
+namespace TradeApp.Models
 {
-}
 
+    // Add profile data for application users by adding properties to the ApplicationUser class
+    public class ApplicationUser : IdentityUser
+    {
+        // One user → many trade accounts
+        public ICollection<TradeAccountModel> TradeAccounts { get; set; }
+            = new List<TradeAccountModel>();
+    }
+
+}

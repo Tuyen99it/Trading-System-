@@ -1,0 +1,95 @@
+@page "/TradeAccounts"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using TradeApp.Components.Account.Layout
+@using TradeApp.Data
+@using TradeApp.Services
+
+@inject TradeAccountService TradeAccountService
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Trade Accounts</PageTitle>
+
+<h2>Trade Account Information</h2>
+<button class="btn btn-primary m-3" @OnClink="()=>NavToCreate">Create a new Trade Connect</button>
+@if (tradeAccounts == null || tradeAccounts.Count == 0)
+{
+    <p>There is no Trade Account here</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Name</th>
+                <th scope="col">Telegram Channel</th>
+                <th scope="col">Trade View Connect Id</th>
+                <th scope="col">Mt5 Connect Id</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int index = 1;
+            }
+            @foreach (var account in tradeAccounts)
+            {
+
+                <tr>
+                    <th scope="row">@index</th>
+                    <td>@account.AccountName</td>
+                    <td>@account.TelegramChannelId</td>
+                    <td>@account.WebhookUrlConnection</td>
+                    <td>@account.MT5UrlConnection</td>
+                    <td>
+                        <button type="button" class="btn btn-link" @onclick="() => NavToRead(account.Id.ToString())"> View
+                        </button>
+                        <button type="button" class="btn btn-link" @onclick="() => NavToUpdate(account.Id.ToString())"> Update
+                        </button>
+                        <button type="button" class="btn btn-link" @onclick="() => NavToDelete(account.Id.ToString())"> Delete
+                        </button>
+                    </td>
+                </tr>
+                index++;
+            }
+
+
+        </tbody>
+    </table>
+
+}
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+    private List<TradeAccountModel> tradeAccounts = new List<TradeAccountModel>();
+    private string? Message;
+    protected override async Task OnInitializedAsync()
+    {
+        tradeAccounts = await TradeAccountService.GetAllTradeAccountsAsync();
+    }
+    @code {
+
+        public void NavToCreate()
+        {
+            NavigationManager.NavigateTo($"/TradeAccounts/Create");
+        }
+        public void NavToRead(string tradeAccountId)
+        {
+            NavigationManager.NavigateTo($"/TradeAccounts/Read/{tradeAccountId}");
+        }
+        public void NavToUpdate(string tradeAccountId)
+        {
+            NavigationManager.NavigateTo($"/TradeAccounts/Update {tradeAccountId}");
+        }
+        public void NavToDelete(string tradeAccountId)
+        {
+            NavigationManager.NavigateTo($"/TradeAccounts/Delete {tradeAccountId}");
+        }
+    }
+
+}

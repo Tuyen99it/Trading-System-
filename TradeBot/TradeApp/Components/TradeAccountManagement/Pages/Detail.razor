@@ -1,0 +1,128 @@
+@page "/TradeAccounts/Detail/{tradeAccountId:string}"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.EntityFrameworkCore
+@using TradeApp.Components.Account.Layout
+@using TradeApp.Data
+@using TradeApp.Services
+@using TradeApp.Models
+@inject NavigationManager NavigationManager
+@inject HttpContextAccessor HttpContextAccessor
+@inject TradeAccountService TradeAccountService
+@inject UserManager<ApplicationUser> UserManager
+<PageTitle>Trading Account information </PageTitle>
+
+<h1>Trading Connection Information</h1>
+
+
+<div class="container text-center">
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>Account Name:</b>
+        </div>
+        <div class="col md-2">
+            <p>@tradeAccount.AccountName</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>Telegram Channel Id:</b>
+        </div>
+        <div class="col md-2">
+            <p>@tradeAccount.TelegramChannelId</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>Author</b>
+        </div>
+        <div class="col md-2">
+            <p>@tradeAccount.TelegramChannelId</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>TradeView Connection  Url</b>
+        </div>
+        <div class="col md-2">
+            <p>@webhookUrlConnection</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>Mt5 Connection  Url</b>
+        </div>
+        <div class="col md-2">
+            <p>@mT5UrlConnection</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 md-2">
+            <b>Created  At</b>
+        </div>
+        <div class="col md-2">
+            <p>@tradeAccount.CreatedAt</p>
+        </div>
+
+    </div>
+     <div class="row">
+        <div class="col-2 md-2">
+            <b>Updated  At</b>
+        </div>
+        <div class="col md-2">
+            <p>@tradeAccount.UpdatedAt</p>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col ">
+            <button class="btn btn-primary" @OnClick="()=>OnNavToIndex">Back</button>
+        </div>
+        <div class="col ">
+           <button class="btn btn-primary" @OnClick="@(()=>OnNavToEdit(tradeAccount.Id.ToString()))">Edit</button>
+        </div>
+        <div class="col ">
+            <button class="btn btn-primary" @OnClick="@(()=>OnNavToDelete(tradeAccount.Id.ToString()))">Delete</button>
+        </div>
+
+    </div>
+</div>
+@code {
+
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [Parameter]
+    public string tradeAccountId { get; set; } = string.Empty;
+    public TradeAccountModel? tradeAccount { get; set; }
+    public string userName { get; set; } = string.Empty;
+    private string webhookUrlConnection {get;set;}=string.Empty;
+    private string mT5UrlConnection {get;set;}=string.Empty;
+    private string? Message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId);
+        userName= await UserManager.GetUserNameAsync( await UserManager.FindByIdAsync(tradeAccount!.UserId));
+        userName = userName?.Contains("@") == true ? userName.Split('@')[0] : userName;
+        webhookUrlConnection= TradeAccountService.GetWebhookUrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+        mT5UrlConnection= TradeAccountService.GetMT5UrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+    }
+    public void  OnNavToIndex()
+    {
+        NavigationManager.NavigateTo("/TradeAccounts/Index");
+    } 
+     public void  OnNavToEdit(string id)
+    {
+        NavigationManager.NavigateTo($"/TradeAccounts/Edit/{id}");
+    }
+     public void  OnNavToDelete(string id)
+    {
+        NavigationManager.NavigateTo($"/TradeAccounts/Delete/{id}");
+    }          
+
+}

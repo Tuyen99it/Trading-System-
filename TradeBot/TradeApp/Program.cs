@@ -5,6 +5,8 @@ using TradeApp.Components;
 using TradeApp.Components.Account;
 using TradeApp.Data;
 using TradeApp.Models;
+using TradeApp.Configuration;
+using TradeApp.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,14 +16,19 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+// register Dipendency Injections to Projects
+builder.Services.AddScoped<TradeAccountService>();
 
+// Inject IHttpContextAccessor → to get root url
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
     })
     .AddIdentityCookies();
-
+// add TradeAccountConfig
+builder.Services.Configure<TradeAccountConfig>(builder.Configuration.GetSection("TradeAccountConfig"));
 //var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseInMemoryDatabase("TradeAppDB") // use InMemory for simplicity
