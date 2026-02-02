@@ -12,8 +12,8 @@ namespace TradeApp.Models
         // One user → many trade accounts
         public ICollection<TelegramPrivateModel> TelegramPrivates { get; set; }
             = new List<TelegramPrivateModel>();
-            public ICollection<ApplicationUserChannelModel> ApplicationUserChannels { get; set; }
-            = new List<ApplicationUserChannelModel>();
+        public ICollection<ApplicationUserChannelModel> ApplicationUserChannels { get; set; }
+        = new List<ApplicationUserChannelModel>();
     }
 
 }

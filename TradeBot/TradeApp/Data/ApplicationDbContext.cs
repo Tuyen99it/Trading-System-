@@ -7,7 +7,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
 
     public DbSet<TradeAccountModel> TradeAccounts { get; set; } = default!;
-    public DbSet<TelegramPrivateModel> TelegramPrivateChat { get; set; } = default!;
+    public DbSet<TelegramPrivateModel> TelegramPrivateChats { get; set; } = default!;
     public DbSet<TelegramPrivateChannelModel> TelegramPrivateChannels { get; set; } = default!;
     public DbSet<ApplicationUserChannelModel> ApplicationUserChannels { get; set; } = default!;
     public DbSet<TelegramChannelModel> ATelegramChannels { get; set; } = default!;

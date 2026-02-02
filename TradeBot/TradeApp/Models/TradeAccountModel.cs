@@ -7,24 +7,14 @@ namespace TradeApp.Models
 
     public class TradeAccountModel
     {
-        [Key]
-        public Guid Id { get; set; }
-        [Required]
-        public string AccountName { get; set; } = "Default";
 
-        [Required]
+        public Guid Id { get; set; }
+
+        public string AccountName { get; set; } = "Default";
         public string UserId { get; set; }
 
-        [ForeignKey(nameof(UserId))]
         public ApplicationUser User { get; set; }
-        [Required]
-
-
-        [MaxLength(500)]
         public string? WebhookUrlConnection { get; set; }
-
-
-        [MaxLength(500)]
         public string? MT5UrlConnection { get; set; }
 
         public bool IsActive { get; set; } = true;
