@@ -10,8 +10,8 @@ namespace TradeApp.Models
 
         public Guid TelegramPrivateId { get; set; }
         public TelegramPrivateModel TelegramPrivate { get; set; }
-             
- public Guid TelegramChannelId { get; set; }
+
+        public Guid TelegramChannelId { get; set; }
         public TelegramChannelModel TelegramChannel { get; set; }
     }
 
