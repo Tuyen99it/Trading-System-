@@ -18,9 +18,7 @@ namespace TradeApp.Models
         [ForeignKey(nameof(UserId))]
         public ApplicationUser User { get; set; }
         [Required]
-        public Guid TelegramId {get;set;}
-        [ForeignKey(nameof(TelegramId))]
-        public TelegramModel Telegram {get;set;}
+
 
         [MaxLength(500)]
         public string? WebhookUrlConnection { get; set; }

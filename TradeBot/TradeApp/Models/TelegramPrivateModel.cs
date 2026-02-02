@@ -5,31 +5,23 @@ using Microsoft.AspNetCore.Identity;
 namespace TradeApp.Models
 {
 
-    public class TelegramModel
+    public class TelegramPrivateModel
     {
-        [Key]
+
         public Guid Id { get; set; }
-        [Required]
-        public string Name { get; set; } 
+        public string UserName { get; set; } 
 
-        [Required]
         public string TelegramId { get; set; }
-        [Required]
-        public string UserId {get;set;}
 
-        [ForeignKey(nameof(UserId))]
+        public Guid UserId {get;set;}
         public ApplicationUser User { get; set; }
-        [Required]
-        public string TradeAccountId {get;set;}
-        [ForeignKey(nameof(TradeAccountId))]
-        public TradeAccountModel TradeAccount {get;set;}
-       public string ChatType {get;set;}
 
-        
+       
+
         public bool isDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
-       
+        public ICollection<TelegramPrivateChannelModel> TelegramPrivateChannels {get;set;}
     }
 
 

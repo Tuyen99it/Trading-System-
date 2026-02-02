@@ -10,8 +10,10 @@ namespace TradeApp.Models
         public ICollection<TradeAccountModel> TradeAccounts { get; set; }
             = new List<TradeAccountModel>();
         // One user → many trade accounts
-        public ICollection<TelegramModel> Telegrams { get; set; }
-            = new List<TelegramModel>();
+        public ICollection<TelegramPrivateModel> TelegramPrivates { get; set; }
+            = new List<TelegramPrivateModel>();
+            public ICollection<ApplicationUserChannelModel> ApplicationUserChannels { get; set; }
+            = new List<ApplicationUserChannelModel>();
     }
 
 }
