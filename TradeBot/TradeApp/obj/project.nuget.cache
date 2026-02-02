@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "4tdIadg6hpA=",
+  "dgSpecHash": "/Env5T3EByU=",
   "success": true,
   "projectFilePath": "C:\\Users\\nguye\\Documents\\TradeBot\\TradeBot\\TradeApp\\TradeApp.csproj",
   "expectedPackageFiles": [
@@ -50,7 +50,8 @@
     "C:\\Users\\nguye\\.nuget\\packages\\system.security.cryptography.pkcs\\9.0.0\\system.security.cryptography.pkcs.9.0.0.nupkg.sha512",
     "C:\\Users\\nguye\\.nuget\\packages\\system.security.cryptography.protecteddata\\9.0.0\\system.security.cryptography.protecteddata.9.0.0.nupkg.sha512",
     "C:\\Users\\nguye\\.nuget\\packages\\system.security.permissions\\9.0.0\\system.security.permissions.9.0.0.nupkg.sha512",
-    "C:\\Users\\nguye\\.nuget\\packages\\system.windows.extensions\\9.0.0\\system.windows.extensions.9.0.0.nupkg.sha512"
+    "C:\\Users\\nguye\\.nuget\\packages\\system.windows.extensions\\9.0.0\\system.windows.extensions.9.0.0.nupkg.sha512",
+    "C:\\Users\\nguye\\.nuget\\packages\\telegram.bot\\22.8.1\\telegram.bot.22.8.1.nupkg.sha512"
   ],
   "logs": []
 }

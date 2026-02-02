@@ -81,7 +81,7 @@
         if (existingTradeAccount != null)
         {
            Input.AccountName= existingTradeAccount.AccountName;
-           Input.TelegramChannelId= existingTradeAccount.TelegramChannelId;
+          // Input.TelegramChannelId= existingTradeAccount.TelegramChannelId;
         }
         else{
             Message="Trade account not found.";
@@ -111,7 +111,7 @@ new IdentityError(){ Description="Invalid Telegram Channel selected."}
         var tradeAccount = new TradeAccountModel()
         {
             AccountName = Input.AccountName,
-            TelegramChannelId = channelValue
+            @* TelegramChannelId = channelValue *@
         };
         tradeAccount.UserId = UserManager.GetUserId(HttpContextAccessor.HttpContext!.User);
         var createdTradeAccountResult = await TradeAccountService!.CreateTradeAccountAsync(tradeAccount);

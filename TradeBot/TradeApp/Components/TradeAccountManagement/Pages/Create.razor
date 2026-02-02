@@ -1,4 +1,4 @@
-@page "/TradeAccounts/Register"
+@page "/Account/Register"
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
@@ -96,7 +96,7 @@ new IdentityError(){ Description="Invalid Telegram Channel selected."}
         var tradeAccount = new TradeAccountModel()
         {
             AccountName = Input.AccountName,
-            TelegramChannelId = channelValue
+            @* TelegramChannelId = channelValue *@
         };
         tradeAccount.UserId = UserManager.GetUserId(HttpContextAccessor.HttpContext!.User);
         var createdTradeAccountResult = await TradeAccountService!.CreateTradeAccountAsync(tradeAccount);

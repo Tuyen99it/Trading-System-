@@ -1082,6 +1082,19 @@
             "rid": "win"
           }
         }
+      },
+      "Telegram.Bot/22.8.1": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/Telegram.Bot.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/Telegram.Bot.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
       }
     }
   },
@@ -3097,6 +3110,25 @@
         "system.windows.extensions.nuspec",
         "useSharedDesignerContext.txt"
       ]
+    },
+    "Telegram.Bot/22.8.1": {
+      "sha512": "noNl83CXnTgeZRmbJv512X2CZmu+bLDGDGyDC6HH1XErvHWrfTn5KPCtqwGGXjRRSUb9LAHmXwR1GC3NrGZOJA==",
+      "type": "package",
+      "path": "telegram.bot/22.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net6.0/Telegram.Bot.dll",
+        "lib/net6.0/Telegram.Bot.pdb",
+        "lib/net6.0/Telegram.Bot.xml",
+        "lib/netstandard2.0/Telegram.Bot.dll",
+        "lib/netstandard2.0/Telegram.Bot.pdb",
+        "lib/netstandard2.0/Telegram.Bot.xml",
+        "package-icon.png",
+        "telegram.bot.22.8.1.nupkg.sha512",
+        "telegram.bot.nuspec"
+      ]
     }
   },
   "projectFileDependencyGroups": {
@@ -3106,7 +3138,8 @@
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore >= 10.0.1",
       "Microsoft.EntityFrameworkCore.InMemory >= 10.0.2",
       "Microsoft.EntityFrameworkCore.Sqlite >= 10.0.1",
-      "Microsoft.EntityFrameworkCore.Tools >= 10.0.1"
+      "Microsoft.EntityFrameworkCore.Tools >= 10.0.1",
+      "Telegram.Bot >= 22.8.1"
     ]
   },
   "packageFolders": {
@@ -3184,6 +3217,10 @@
           "Microsoft.EntityFrameworkCore.Tools": {
             "target": "Package",
             "version": "[10.0.1, )"
+          },
+          "Telegram.Bot": {
+            "target": "Package",
+            "version": "[22.8.1, )"
           }
         },
         "imports": [

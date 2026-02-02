@@ -7,6 +7,7 @@ using TradeApp.Data;
 using TradeApp.Models;
 using TradeApp.Configuration;
 using TradeApp.Services;
+using Telegram.Bot;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -21,6 +22,12 @@ builder.Services.AddScoped<TradeAccountService>();
 
 // Inject IHttpContextAccessor → to get root url
 builder.Services.AddHttpContextAccessor();
+// Setup bot configuration
+var botConfigSection = builder.Configuration.GetSection("BotConfiguration");
+builder.Services.Configure<BotConfiguration>(botConfigSection);
+builder.Services.AddHttpClient("tgwebhook").RemoveAllLoggers().AddTypedClient<ITelegramBotClient>(
+    httpClient => new TelegramBotClient(botConfigSection.Get<BotConfiguration>()!.BotToken, httpClient));
+
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
@@ -32,7 +39,7 @@ builder.Services.Configure<TradeAccountConfig>(builder.Configuration.GetSection(
 //var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseInMemoryDatabase("TradeAppDB") // use InMemory for simplicity
-   // options.UseSqlite(connectionString)
+                                              // options.UseSqlite(connectionString)
     );
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -44,7 +51,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
-
+builder.Services.AddControllers();
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
@@ -71,5 +78,5 @@ app.MapRazorComponents<App>()
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
-
+app.MapControllers(); // API Controllers
 app.Run();

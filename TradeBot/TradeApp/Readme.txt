@@ -131,3 +131,62 @@ public class ApplicationUser : IdentityUser
         = new List<TradeAccount>();
 }
 - Config relationship
+2. Create CRUD blazor pages
+5. Telegram bot.
+5.1 Telegram webhook
+- Telegram webhook can not send directly message to local network → request a ngrok opens a temporary public door for your house. (Accepts incoming POSTs from subnets 149.154.160.0/20 and 91.108.4.0/22 on port 443, 80, 88, or 8443. is real - internet ip)
+
+5.2 Telegram functions:
++ Telegram bot
+. Navigate to Trading Channel
+. Give Permission when someone want to use chatbot
+. Remove member in the trading channel
++ Trading Channel
+. Navigation to other channels
+. Send trade command
+. Receive trade result
+5.3 setup Telegram bot
+- Important knowledge:
+. Marvin's Marvellous Guide to All Things Webhook: https://core.telegram.org/bots/webhooks
+. Getting updates: https://core.telegram.org/bots/api#getting-updates
+. setWebhook: https://core.telegram.org/bots/api#setwebhook
+. getWebhookInfo: https://core.telegram.org/bots/api#getwebhookinfo
+-   Setup infrastruture
+. Install TelegramBot package: dotnet add package Telegram.Bot --version 22.8.1
+. Config TelegramBot: appsettings.jsong
+"BotConfiguration": {
+    "BotToken": "{BotToken}",
+    "HostAddress": "https://mydomain.com"
+}
+- Install Ngrok:
+Ngrok gives you the opportunity to access your local machine from a temporary subdomain provided by ngrok. 
+This domain can later send to the telegram API as URL for the webhook. 
+Install ngrok from this page: https://ngrok.com/download/windows 
+Add your authtoken: ngrok config add-authtoken <token>
+Get Authtoken at: https://dashboard.ngrok.com/
+Start run ngrok: ngrok http 5095
+Get ngrok url:  https://7218b74264e6.ngrok-free.app/Home
+5.4 Build Telegram Controller
+- Create config data:
+ "BotConfiguration": {
+    "BotToken": "YOUR_BOT_TOKEN",
+    "BotWebhookUrl": "https://your.public.host/bot",
+    "SecretToken": "SOME-SECRET-STRING"
+  }
+- Create BotConfiguration Model.
+public class BotConfiguration
+{
+    public string BotToken { get; init; } = default!;
+    public Uri BotWebhookUrl { get; init; } = default!;
+    public string SecretToken { get; init; } = default!;
+}
+- Register BotService in DI
+// Setup bot configuration
+var botConfigSection = builder.Configuration.GetSection("BotConfiguration");
+builder.Services.Configure<BotConfiguration>(botConfigSection);
+builder.Services.AddHttpClient("tgwebhook").RemoveAllLoggers().AddTypedClient<ITelegramBotClient>(
+    httpClient => new TelegramBotClient(botConfigSection.Get<BotConfiguration>()!.BotToken, httpClient));
+- Config API Controller
++ Register controllers: builder.Services.AddControllers();
++ Map controllers: app.MapControllers();
+5.5 Create TelegramController

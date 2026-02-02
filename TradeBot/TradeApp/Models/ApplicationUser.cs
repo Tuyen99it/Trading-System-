@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-
+using TradeApp.Models;
 namespace TradeApp.Models
 {
 
@@ -9,6 +9,9 @@ namespace TradeApp.Models
         // One user → many trade accounts
         public ICollection<TradeAccountModel> TradeAccounts { get; set; }
             = new List<TradeAccountModel>();
+        // One user → many trade accounts
+        public ICollection<TelegramModel> Telegrams { get; set; }
+            = new List<TelegramModel>();
     }
 
 }
