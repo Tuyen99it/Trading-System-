@@ -289,3 +289,44 @@ when invite a new Chat and in private chatroon::
     "text": "🚀 New EURUSD signal\nBuy @ 1.0840\nSL 1.0810\nTP 1.0900"
   }
 }	
+- Create a inlineKeyboardButton
+{
+  "chat_id": 123456789,
+  "text": "@username requested to use bot",
+  "reply_markup": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Approve",
+          "callback_data": "approve:987654321"
+        },
+        {
+          "text": "❌ Reject",
+          "callback_data": "reject:987654321"
+        }
+      ]
+    ]
+  }
+}
+- Data after click inlineKeyboardButton
+{
+  "update_id": 123456790,
+  "callback_query": {
+    "id": "4382bfdwdsb323b2",
+    "from": {
+      "id": 11111111,
+      "is_bot": false,
+      "first_name": "Admin",
+      "username": "admin_user"
+    },
+    "message": {
+      "message_id": 45,
+      "chat": {
+        "id": -100987654321,
+        "type": "channel"
+      },
+      "text": "@username requested to use bot"
+    },
+    "data": "approve:987654321"
+  }
+}

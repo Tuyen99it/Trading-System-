@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.AspNetCore.Identity;
 namespace TradeApp.Services
 {
     public class TelegramPrivateChatService
@@ -25,7 +26,20 @@ namespace TradeApp.Services
             return await _dbContext.TelegramPrivateChats.ToListAsync();
 
         }
-        public async Task<List<TelegramPrivateModel>> GetAllTelegramPrivateChatByUserIdAsync(Guid userId)
+        public async Task<TelegramPrivateModel?> GetTelegramPrivateChatByTelegramChatId(string telegramChatId)
+        {
+            if (string.IsNullOrEmpty(telegramChatId))
+            {
+                throw new ArgumentNullException("telegramChatId cannot be null or empty", nameof(telegramChatId));
+            }
+            return await _dbContext.TelegramPrivateChats.Where(tp=>tp.TelegramId==telegramChatId).FirstOrDefaultAsync();
+           
+        }
+        public async Task<List<TelegramPrivateModel>> GetAdminOrOwnerTelegramPrivateChat()
+        {
+            return await _dbContext.TelegramPrivateChats.Where(tp=>tp.Role=="Owner"||tp.Role=="Admin").ToListAsync();
+        }
+        public async Task<List<TelegramPrivateModel>> GetAllTelegramPrivateChatByUserIdAsync(Guid? userId)
         {
             if (userId==null)
             {
@@ -83,7 +97,7 @@ namespace TradeApp.Services
             await _dbContext.SaveChangesAsync();
             return model;
         }
-        public async Task<TelegramPrivateModel> PermanentlyDeleteTelegramPrivateChatAsync(Guid Id)
+        public async Task<TelegramPrivateModel> PermanentlyDeleteTelegramPrivateChatByIdAsync(Guid Id)
         {
             var model = await GetTelegramPrivateChatByIdAsync(Id);
             if (model == null)
@@ -101,6 +115,10 @@ namespace TradeApp.Services
             return $"https://t.me/{chatBotName}";
             
 
+        }
+        public string GenerateUserName(string? firstName , string? lastName)
+        {
+            return firstName+lastName;
         }
        
 

@@ -17,6 +17,12 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+// inject telegram services
+builder.Services.AddScoped<TelegramPrivateChatService>();
+builder.Services.AddScoped<TelegramPrivateChatChannelService>();
+builder.Services.AddScoped<TelegramChannelService>();
+builder.Services.AddScoped<ApplicationUserChannelService>();
 // register Dipendency Injections to Projects
 builder.Services.AddScoped<TradeAccountService>();
 

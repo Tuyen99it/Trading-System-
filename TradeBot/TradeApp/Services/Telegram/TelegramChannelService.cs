@@ -26,7 +26,7 @@ namespace TradeApp.Services
             return await _dbContext.TelegramChannels.ToListAsync();
 
         }
-        public async Task<List<TelegramChannelModel>> GetAllTelegramChannelByUserIdAsync(Guid userId)
+        public async Task<List<TelegramChannelModel>> GetAllTelegramChannelByUserIdAsync(Guid? userId)
         {
             if (userId == null)
             {
