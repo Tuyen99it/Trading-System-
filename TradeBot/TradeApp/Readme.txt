@@ -190,3 +190,102 @@ builder.Services.AddHttpClient("tgwebhook").RemoveAllLoggers().AddTypedClient<IT
 + Register controllers: builder.Services.AddControllers();
 + Map controllers: app.MapControllers();
 5.5 Create TelegramController
+when invite a new Chat and in private chatroon::
+{
+  "update_id": 123456789,
+  "message": {
+    "message_id": 1,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Tuyen",
+      "username": "tuyennguyen",
+      "language_code": "en"
+    },
+    "chat": {
+      "id": 987654321,
+      "first_name": "Tuyen",
+      "username": "tuyennguyen",
+      "type": "private"
+    },
+    "date": 1700000000,
+    "text": "/start"
+  }
+}
+- Normal chat::
+{
+  "update_id": 123456800,
+  "message": {
+    "message_id": 15,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Tuyen",
+      "username": "tuyennguyen",
+      "language_code": "en"
+    },
+    "chat": {
+      "id": 987654321,
+      "first_name": "Tuyen",
+      "username": "tuyennguyen",
+      "type": "private"
+    },
+    "date": 1700000100,
+    "text": "hello bot"
+  }
+}
+- when Chatbot is invited to Channel
+{
+  "update_id": 987654321,
+  "my_chat_member": {
+    "chat": {
+      "id": -1005566778899,
+      "title": "Trading Signals Channel",
+      "type": "channel"
+    },
+    "from": {
+      "id": 123456789,
+      "is_bot": false,
+      "first_name": "Admin",
+      "username": "channeladmin"
+    },
+    "date": 1700001000,
+    "old_chat_member": {
+      "user": {
+        "id": 999888777,
+        "is_bot": true,
+        "first_name": "MyTradeBot",
+        "username": "my_trade_bot"
+      },
+      "status": "left"
+    },
+    "new_chat_member": {
+      "user": {
+        "id": 999888777,
+        "is_bot": true,
+        "first_name": "MyTradeBot",
+        "username": "my_trade_bot"
+      },
+      "status": "administrator"
+    }
+  }
+}
+- To remove user in channel, chat have to have administrator auth
+- Chat can not remove user that added previous
+- One critical setting (don’t miss this)
+. Your bot must enable this in BotFather:/setprivacy → Disable
+. And your webhook must allow:allowed_updates = ["message", "my_chat_member"]
+- Channel content:
+{
+  "update_id": 1122334455,
+  "channel_post": {
+    "message_id": 120,
+    "chat": {
+      "id": -1007788990011,
+      "title": "Trading Signals Channel",
+      "type": "channel"
+    },
+    "date": 1700002000,
+    "text": "🚀 New EURUSD signal\nBuy @ 1.0840\nSL 1.0810\nTP 1.0900"
+  }
+}	

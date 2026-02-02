@@ -15,6 +15,8 @@ namespace TradeApp.Services
             await (update switch
             {
                 { Message: { } message } => OnMessage(message),
+                { MyChatMember: {} myChatMember} =>OnMyChatMember(myChatMember),
+                { ChannelPost: {} channelPost} =>OnChannelPost(channelPost),
                 // { EditedMessage: { } message }                  => OnMessage(message),
                 // { CallbackQuery: { } callbackQuery }            => OnCallbackQuery(callbackQuery),
                 // { InlineQuery: { } inlineQuery }                => OnInlineQuery(inlineQuery),
@@ -28,9 +30,21 @@ namespace TradeApp.Services
                 _ => UnknownUpdateHandlerAsync(update)
             });
         }
+
+        private async Task OnChannelPost(Message channelPost)
+        {
+            throw new NotImplementedException();
+        }
+
+        private async Task OnMyChatMember(ChatMemberUpdated myChatMember)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task OnMessage(Message message)
         {
             if (message.Text is not { } messageText)  return; // if message text is null → retun, otherwise save message.Text to messageText
+
 
                
         }
