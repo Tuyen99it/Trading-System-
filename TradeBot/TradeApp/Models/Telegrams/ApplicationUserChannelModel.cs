@@ -12,6 +12,7 @@ namespace TradeApp.Models
         public ApplicationUser ApplicationUser { get; set; }
         public Guid TelegramChannelId { get; set; }
         public TelegramChannelModel TelegramChannel { get; set; }
+        public string? Role {get;set;}
 
     }
 
