@@ -17,6 +17,7 @@ namespace TradeApp.Models
         public bool isDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
+        public string? ChannelLink {get;set;} =default!;
         public ICollection<TelegramPrivateChannelModel>TelegramPrivateChannels {get;set;}
         public ICollection<ApplicationUserChannelModel>ApplicationUserChannels {get;set;}
        

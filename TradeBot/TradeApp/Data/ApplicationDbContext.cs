@@ -10,7 +10,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TelegramPrivateModel> TelegramPrivateChats { get; set; } = default!;
     public DbSet<TelegramPrivateChannelModel> TelegramPrivateChannels { get; set; } = default!;
     public DbSet<ApplicationUserChannelModel> ApplicationUserChannels { get; set; } = default!;
-    public DbSet<TelegramChannelModel> ATelegramChannels { get; set; } = default!;
+    public DbSet<TelegramChannelModel> TelegramChannels { get; set; } = default!;
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
