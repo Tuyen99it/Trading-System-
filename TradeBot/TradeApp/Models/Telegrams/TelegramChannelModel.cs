@@ -9,10 +9,10 @@ namespace TradeApp.Models
     {
 
         public Guid Id { get; set; }
-        public string Title { get; set; } 
+        public string? Title { get; set; } 
 
-        public string TelegramId { get; set; }
-        public string ChatType {get;set;}
+        public string? TelegramId { get; set; }
+        public string? ChatType {get;set;}
       
         public bool isDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

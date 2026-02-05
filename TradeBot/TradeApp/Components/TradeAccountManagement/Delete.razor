@@ -1,4 +1,4 @@
-@page "/TradeAccounts/Delete/{tradeAccountId:string}"
+@page "/TradeAccounts/Delete/{tradeAccountId:guid}"
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
@@ -21,14 +21,14 @@
 
 
 <div class="container text-center">
-    <h2>Are you sure about delete account:  <strong>@tradeAccount.AccountName</strong>?</h2>
+    <h2>Are you sure about delete account:  <strong>@tradeAccount?.AccountName</strong>?</h2>
     <div class="row">
         <div class="col ">
-            <button class="btn btn-primary" @OnClick="()=>OnNavToIndex">Back</button>
+            <button class="btn btn-primary" @onclick="()=>OnNavToIndex()">Back</button>
         </div>
 
         <div class="col ">
-            <button class="btn btn-primary" @OnClick="@(()=>OnNavToDeleteAsync)">Confirm</button>
+            <button class="btn btn-primary" @onclick="@(()=>OnNavToDeleteAsync())">Confirm</button>
         </div>
 
     </div>
@@ -38,7 +38,7 @@
     private IEnumerable<IdentityError>? identityErrors;
 
     [Parameter]
-    public string tradeAccountId { get; set; } = string.Empty;
+    public Guid tradeAccountId { get; set; } 
     public TradeAccountModel? tradeAccount { get; set; }
     public string userName { get; set; } = string.Empty;
     private string webhookUrlConnection {get;set;}=string.Empty;
@@ -50,11 +50,11 @@
     {
         NavigationManager.NavigateTo("/TradeAccounts/Index");
     } 
-    
+  
      public async Task  OnNavToDeleteAsync()
     {
 
-        var deletedAccount=await TradeAccountService.TemporarilyDeleteTradeAccountAsync(tradeAccountId);
+        var deletedAccount=await TradeAccountService.TemporarilyDeleteTradeAccountAsync(tradeAccountId.ToString());
         if (deletedAccount==null)
         {
             Message="Delete failed";

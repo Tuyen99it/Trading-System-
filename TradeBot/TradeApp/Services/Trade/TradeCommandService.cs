@@ -1,0 +1,176 @@
+using TradeApp.Models;
+using TradeApp.Data;
+using TradeApp.Configuration;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
+using Microsoft.Extensions.Options;
+using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.AspNetCore.Identity;
+using System.Globalization;
+using System.Text.RegularExpressions;
+namespace TradeApp.Services
+{
+    public class TradeCommandService
+    {
+        private readonly ApplicationDbContext _dbContext;
+
+        private readonly BotConfiguration _botConfig;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public TradeCommandService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config, IHttpContextAccessor httpContextAccessor)
+        {
+            _dbContext = dbContext;
+            _botConfig = config.Value;
+
+        }
+        private static readonly Regex TpRegex = new(@"^TP\s*\d+\s*:\s*(?<price>[\d.]+)\s*\(\s*(?<percent>\d+)\s*%\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+
+        public TradeCommandModel Parse(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) throw new Exception("Empty trade command");
+
+
+            var lines = text
+                        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(l => l.Trim())
+                        .Where(l => !string.IsNullOrWhiteSpace(l))
+                        .ToList();
+
+            if (!Normalize(lines[0]).Equals("#TRADE"))
+                throw new Exception("Invalid trade command header");
+
+
+
+            var trade = new TradeCommandModel();
+            foreach (var rawLine in lines.Skip(1))
+            {
+                var line = rawLine.Trim();
+
+                // ---- TP lines (case-insensitive)
+                if (Normalize(line).StartsWith("TP"))
+                {
+                    var match = TpRegex.Match(line);
+                    if (!match.Success)
+                        throw new Exception($"Invalid TP format: {rawLine}");
+
+                    trade.TakeProfits.Add(new TakeProfitModel
+                    {
+                        Price = decimal.Parse(
+                            match.Groups["price"].Value,
+                            CultureInfo.InvariantCulture),
+
+                        Percent = int.Parse(match.Groups["percent"].Value)
+                    });
+
+                    continue;
+                }
+
+                // ---- KEY : VALUE lines
+                var parts = line.Split(':', 2, StringSplitOptions.TrimEntries);
+                if (parts.Length != 2)
+                    continue;
+
+                var key = Normalize(parts[0]);
+                var value = parts[1].Trim();
+
+                switch (key)
+                {
+                    case "SYMBOL":
+                        trade.Symbol = value.ToUpperInvariant();
+                        break;
+
+                    case "SIDE":
+                        if (!Enum.TryParse<TradeSide>(value, true, out var side))
+                            throw new Exception($"Invalid SIDE value: {value}");
+                        trade.Side = side;
+                        break;
+
+                    case "SL":
+                    case "STOPLOSS":
+                        trade.StopLoss = decimal.Parse(value, CultureInfo.InvariantCulture);
+                        break;
+
+                    case "TRAIL":
+                        if (!Enum.TryParse<TrailMode>(value, true, out var trail))
+                            trade.Trail = TrailMode.NONE;
+                        else
+                            trade.Trail = trail;
+                        break;
+
+                    case "RISK":
+                        trade.Risk = decimal.Parse(value, CultureInfo.InvariantCulture);
+                        break;
+                }
+            }
+
+            return trade;
+        }
+         public async Task<TradeCommandModel> GetTradeCommandAsyncById(Guid Id)
+        {
+            if(Id==null)
+            {
+                throw new NullReferenceException("TradeCommandId can not null");
+            }
+           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==Id).FirstOrDefaultAsync();
+            if (existingTradeCommand==null)
+            {
+                throw new NullReferenceException(" can not find trade command with ID");
+
+            }
+          
+            _dbContext.TradeCommands.Remove(existingTradeCommand);
+            await _dbContext.SaveChangesAsync();
+            return existingTradeCommand;
+        }
+        public async Task<TradeCommandModel> CreateTradeCommandAsync(TradeCommandModel model)
+        {
+            await Validate(model);
+            model.CreatedAt=DateTime.UtcNow;
+            _dbContext.TradeCommands.Add(model);
+            await _dbContext.SaveChangesAsync();
+            return model;
+        }
+         public async Task<TradeCommandModel> UpdateTradeCommandAsync(TradeCommandModel model)
+        {
+
+           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==model.Id).FirstOrDefaultAsync();
+           existingTradeCommand=model;
+            existingTradeCommand.UpdatedAt=DateTime.UtcNow;
+            _dbContext.TradeCommands.Update(model);
+            await _dbContext.SaveChangesAsync();
+            return model;
+        }
+          public async Task<TradeCommandModel> DeleteTradeCommandAsync(TradeCommandModel model)
+        {
+
+           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==model.Id).FirstOrDefaultAsync();
+          
+            _dbContext.TradeCommands.Remove(model);
+            await _dbContext.SaveChangesAsync();
+            return model;
+        }
+        
+        private async Task Validate(TradeCommandModel trade)
+        {
+            if (string.IsNullOrWhiteSpace(trade.Symbol))
+                throw new Exception("Symbol is required");
+
+            if (!trade.TakeProfits.Any())
+                throw new Exception("At least one TP is required");
+
+            if (trade.TakeProfits.Sum(x => x.Percent) != 100)
+                throw new Exception("Total TP percent must be 100%");
+
+            if (trade.StopLoss <= 0)
+                throw new Exception("Invalid Stop Loss");
+
+            if (trade.Risk <= 0 || trade.Risk > 5)
+                throw new Exception("Risk must be between 0 and 5%");
+        }
+        private static string Normalize(string? text)
+        {
+            return text?.Trim().ToUpperInvariant();
+        }
+    }
+}

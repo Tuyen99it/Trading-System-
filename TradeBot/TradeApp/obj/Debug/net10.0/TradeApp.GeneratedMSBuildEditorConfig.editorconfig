@@ -222,24 +222,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pages/Create.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBhZ2VzXENyZWF0ZS5yYXpvcg==
+[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Create.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XENyZWF0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pages/Delete.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBhZ2VzXERlbGV0ZS5yYXpvcg==
+[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Delete.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XERlbGV0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pages/Detail.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBhZ2VzXERldGFpbC5yYXpvcg==
+[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Detail.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XERldGFpbC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pages/Index.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBhZ2VzXEluZGV4LnJhem9y
+[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Index.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XEluZGV4LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pages/Update.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBhZ2VzXFVwZGF0ZS5yYXpvcg==
+[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Update.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFVwZGF0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/UserManagement/Pages/Index.razor]

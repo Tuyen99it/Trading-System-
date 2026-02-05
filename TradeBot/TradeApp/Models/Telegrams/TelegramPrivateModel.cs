@@ -22,7 +22,7 @@ namespace TradeApp.Models
         public bool isDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
-        public ICollection<TelegramPrivateChannelModel?> TelegramPrivateChannels {get;set;}
+        public ICollection<TelegramPrivateChannelModel>? TelegramPrivateChannels {get;set;}
     }
     
 

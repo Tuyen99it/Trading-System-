@@ -1,4 +1,4 @@
-@page "/TradeAccounts/Detail/{tradeAccountId:string}"
+@page "/TradeAccounts/Detail/{tradeAccountId:guid}"
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
@@ -26,7 +26,7 @@
             <b>Account Name:</b>
         </div>
         <div class="col md-2">
-            <p>@tradeAccount.AccountName</p>
+            <p>@tradeAccount?.AccountName</p>
         </div>
     </div>
     <div class="row">
@@ -97,8 +97,8 @@
     private IEnumerable<IdentityError>? identityErrors;
 
     [Parameter]
-    public string tradeAccountId { get; set; } = string.Empty;
-    public TradeAccountModel? tradeAccount { get; set; }
+    public Guid tradeAccountId { get; set; } 
+        public TradeAccountModel? tradeAccount { get; set; }
     public string userName { get; set; } = string.Empty;
     private string webhookUrlConnection {get;set;}=string.Empty;
     private string mT5UrlConnection {get;set;}=string.Empty;
@@ -106,11 +106,18 @@
 
     protected override async Task OnInitializedAsync()
     {
-        tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId);
-        userName= await UserManager.GetUserNameAsync( await UserManager.FindByIdAsync(tradeAccount!.UserId));
-        userName = userName?.Contains("@") == true ? userName.Split('@')[0] : userName;
-        webhookUrlConnection= TradeAccountService.GetWebhookUrlConnectionbyIdAsync(tradeAccount.Id.ToString());
-        mT5UrlConnection= TradeAccountService.GetMT5UrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+        tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId.ToString());
+        if (tradeAccount != null)
+        {
+            var user = await UserManager.FindByIdAsync(tradeAccount.UserId);
+            if (user != null)
+            {
+                userName = await UserManager.GetUserNameAsync(user) ?? string.Empty;
+            }
+            userName = userName?.Contains("@") == true ? userName.Split('@')[0] : (userName ?? string.Empty);
+            webhookUrlConnection= TradeAccountService.GetWebhookUrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+            mT5UrlConnection= TradeAccountService.GetMT5UrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+        }
     }
     public void  OnNavToIndex()
     {

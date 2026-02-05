@@ -1,0 +1,98 @@
+Accept webhook trade signals
+
+Parse structured trade instructions
+
+Send trade instructions to MT5 (via JSON file or local bridge)
+
+Nice to have:
+
+Very simple local dashboard:
+
+Default risk %
+
+Pause / Resume trading
+
+Manual test trade form
+
+Recent trade log
+
+2) MT5 Expert Advisor (EA)
+
+Must:
+
+Receive trade instructions
+
+Prevent duplicate trades
+
+Calculate lot size using % risk
+
+Execute trades and manage them automatically
+
+Must support:
+
+Market and pending orders (LIMIT / STOP)
+
+Multiple take profits (TP1, TP2, etc. with % close)
+
+Partial closes
+
+Trailing stop (points or R-based)
+
+Move SL to breakeven after TP1 (optional rule)
+
+Must log:
+
+Entry
+
+Lot size
+
+Partial exits
+
+Final result
+
+Example Telegram Trade Format
+#trade
+SYMBOL: XAUUSD
+SIDE: BUY
+SL: 2031.5
+TP1: 2040 (50%)
+TP2: 2046 (50%)
+TRAIL: AFTER_TP1
+RISK: 1
+
+Or me typing the trade and using AI to interpret that Im saying.
+
+Pending order example:
+
+#trade
+SYMBOL: XAUUSD
+SIDE: BUY
+TYPE: LIMIT
+ENTRY: 2034.8
+SL: 2031.5
+TP1: 2040 (50%)
+TP2: 2048 (50%)
+RISK: 1
+
+
+Exact format can be finalized with the developer, but must be consistent and documented.
+
+Requirements
+
+Must work on Windows VPS
+
+Must support MT5
+
+Must calculate correct lot sizing for Gold (XAUUSD) and FX
+
+Must be stable and safe for prop-firm style trading
+
+Provide setup instructions
+
+To Apply, Please Include
+
+Examples of MT4/MT5 EAs you’ve built
+
+Experience with partial closes and trailing stops
+
+Any Telegram or webhook automation experience

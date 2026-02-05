@@ -15,7 +15,7 @@ namespace TradeApp.Services
 
         private readonly BotConfiguration _botConfig;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        public TelegramPrivateChatChannelService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config, IHttpContextAccessor httpContextAccessor)
+               public TelegramPrivateChatChannelService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config, IHttpContextAccessor httpContextAccessor)
         {
             _dbContext = dbContext;
             _botConfig = config.Value;

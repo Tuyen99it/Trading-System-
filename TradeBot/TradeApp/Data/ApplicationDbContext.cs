@@ -11,6 +11,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TelegramPrivateChannelModel> TelegramPrivateChannels { get; set; } = default!;
     public DbSet<ApplicationUserChannelModel> ApplicationUserChannels { get; set; } = default!;
     public DbSet<TelegramChannelModel> TelegramChannels { get; set; } = default!;
+     public DbSet<TradeCommandModel> TradeCommands { get; set; }= default!;
+    public DbSet<TakeProfitModel> TakeProfits { get; set; }= default!;
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -20,6 +23,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         ConfigurationTelegramPrivateChannel(builder);
         ConfigurationTelegramChannel(builder);
         ConfigurationTradeAccount(builder);
+         ConfigurationTradeCommand(builder);
+    }
+
+    private void ConfigurationTradeCommand(ModelBuilder builder)
+    {
+        builder.Entity<TradeCommandModel>()
+            .HasMany(x => x.TakeProfits)
+            .WithOne(x => x.TradeCommand)
+            .HasForeignKey(x => x.TradeCommandId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private void ConfigurationTradeAccount(ModelBuilder builder)
@@ -63,10 +76,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     }
      private void ConfigurationTelegramPrivateChat(ModelBuilder builder)
     {
-        builder.Entity<TelegramPrivateModel>().HasKey();
-        builder.Entity<TelegramPrivateModel>().HasIndex().IsUnique();
-        builder.Entity<TelegramPrivateModel>()
-                        .HasMany(tp=>tp.TelegramPrivateChannels)
+        builder.Entity<TelegramPrivateModel>().HasKey(tp=>tp.Id);
+        builder.Entity<TelegramPrivateModel>().HasIndex(tp=>tp.TelegramId).IsUnique();
+        builder.Entity<TelegramPrivateModel>().HasMany(tp=>tp.TelegramPrivateChannels)
+                       
                         .WithOne(tpc=>tpc.TelegramPrivate)
                         .HasForeignKey(tpc=>tpc.TelegramPrivateId)
                         .OnDelete(DeleteBehavior.Cascade);

@@ -39,6 +39,10 @@ namespace TradeApp.Services
         {
             return await _dbContext.TelegramPrivateChats.Where(tp=>tp.Role=="Owner"||tp.Role=="Admin").ToListAsync();
         }
+        private async Task<TelegramPrivateModel?>GetTelegramPrivateChatFromTelgramId(string telegramId)
+        {
+            return await _dbContext.TelegramPrivateChats.Where(t=>t.TelegramId==telegramId).FirstOrDefaultAsync();
+        }
         public async Task<List<TelegramPrivateModel>> GetAllTelegramPrivateChatByUserIdAsync(Guid? userId)
         {
             if (userId==null)

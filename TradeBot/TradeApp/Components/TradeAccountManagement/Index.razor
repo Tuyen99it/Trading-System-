@@ -16,7 +16,7 @@
 <PageTitle>Trade Accounts</PageTitle>
 
 <h2>Trade Account Information</h2>
-<button class="btn btn-primary m-3" @OnClink="()=>NavToCreate">Create a new Trade Connect</button>
+<button class="btn btn-primary m-3" @onClink="()=>NavToCreate">Create a new Trade Connect</button>
 @if (tradeAccounts == null || tradeAccounts.Count == 0)
 {
     <p>There is no Trade Account here</p>
@@ -84,11 +84,11 @@ else
         }
         public void NavToUpdate(string tradeAccountId)
         {
-            NavigationManager.NavigateTo($"/TradeAccounts/Update {tradeAccountId}");
+            NavigationManager.NavigateTo($"/TradeAccounts/Update/{tradeAccountId}");
         }
         public void NavToDelete(string tradeAccountId)
         {
-            NavigationManager.NavigateTo($"/TradeAccounts/Delete {tradeAccountId}");
+            NavigationManager.NavigateTo($"/TradeAccounts/Delete/{tradeAccountId}");
         }
     }
 
