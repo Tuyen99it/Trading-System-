@@ -118,9 +118,15 @@ namespace TradeApp.Services
         }
         public async Task<TradeCommandModel> CreateTradeCommandAsync(TradeCommandModel model)
         {
-            model=await  ValidateTradeCommandAsync(model);
-            model.CreatedAt = DateTime.UtcNow;
-            _dbContext.TradeCommands.Add(model);
+            if (model == null) throw new Exception(" TradeCommand can not  be null");
+            model = await ValidateTradeCommandAsync(model);
+            model?.TradeStatuses?.Add(new TradeStatus()
+            {
+                Id = Guid.NewGuid(),
+                Status = Status.CREATED,
+                Time = DateTime.UtcNow
+            });
+            _dbContext.TradeCommands?.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
@@ -129,7 +135,12 @@ namespace TradeApp.Services
 
             var existingTradeCommand = await _dbContext.TradeCommands.Where(tc => tc.Id == model.Id).FirstOrDefaultAsync();
             existingTradeCommand = model;
-            existingTradeCommand.UpdatedAt = DateTime.UtcNow;
+            existingTradeCommand?.TradeStatuses?.Add(new TradeStatus
+            {
+                Id = Guid.NewGuid(),
+                Status = Status.UPDATE,
+                Time = DateTime.UtcNow
+            });
             _dbContext.TradeCommands.Update(model);
             await _dbContext.SaveChangesAsync();
             return model;
@@ -146,8 +157,9 @@ namespace TradeApp.Services
 
         public async Task<TradeCommandModel> ValidateTradeCommandAsync(TradeCommandModel trade)
         {
-            var defaultTradeCommnad=await GetDefaultTradeCommandByAppTradeAccountAsync(trade.TradingAccountId);
-            if (defaultTradeCommnad==null) throw new Exception($"Default tradcommand of {trade.TradingAccountId} is not existing");
+
+            var defaultTradeCommnad = await GetDefaultTradeCommandByAppTradeAccountAsync(trade.TradingAccountId);
+            if (defaultTradeCommnad == null) throw new Exception($"Default tradcommand of {trade.TradingAccountId} is not existing");
             if (string.IsNullOrWhiteSpace(trade.Symbol))
                 throw new Exception("Symbol is required");
 
@@ -173,9 +185,45 @@ namespace TradeApp.Services
         }
         private async Task<TradeCommandModel?> GetDefaultTradeCommandByAppTradeAccountAsync(Guid tradeAccountId)
         {
-            if(tradeAccountId == Guid.Empty) throw new NullReferenceException("TradeAccountId can not null");
-            return await _dbContext.TradeCommands.Where(tc=>(tc.TradingAccountId==tradeAccountId)&&(tc.TradeType==TradeType.DEFAULT)).FirstOrDefaultAsync();
+            if (tradeAccountId == Guid.Empty) throw new NullReferenceException("TradeAccountId can not null");
+            return await _dbContext.TradeCommands.Where(tc => (tc.TradingAccountId == tradeAccountId) && (tc.TradeType == TradeType.DEFAULT)).FirstOrDefaultAsync();
         }
-        
+        public async Task<TradeCommandModel> AddTradeCommandStatusAsync(TradeCommandModel model, TradeStatus status)
+        {
+
+            var existingTradeCommand = await _dbContext.TradeCommands.Where(tc => tc.Id == model.Id).FirstOrDefaultAsync();
+            existingTradeCommand?.TradeStatuses?.Add(new TradeStatus
+            {
+                Id = Guid.NewGuid(),
+                Status = status.Status,
+                Time = DateTime.UtcNow
+            });
+            _dbContext.TradeCommands.Update(model);
+            await _dbContext.SaveChangesAsync();
+            return model;
+        }
+        public async Task<TradeStatus> UpdateTradeCommandStatusAsync( TradeStatus status)
+        {
+            if(status ==null) throw new Exception("Status is not null");
+            var existingStatus= await _dbContext.TradeStatus.Where(ts=>ts.Id==status.Id).FirstOrDefaultAsync();
+            if (existingStatus==null) throw new Exception(" Status is not existing");
+            existingStatus=status;
+            _dbContext.TradeStatus.Update(existingStatus);
+            await _dbContext.SaveChangesAsync();
+            return existingStatus;
+            
+        }
+        public async Task<TradeStatus> DeleteTradeCommandStatusAsync( TradeStatus status)
+        {
+            if(status ==null) throw new Exception("Status is not null");
+            var existingStatus= await _dbContext.TradeStatus.Where(ts=>ts.Id==status.Id).FirstOrDefaultAsync();
+            if (existingStatus==null) throw new Exception(" Status is not existing");
+            existingStatus=status;
+            _dbContext.TradeStatus.Remove(existingStatus);
+            await _dbContext.SaveChangesAsync();
+            return existingStatus;
+            
+        }
+
     }
 }

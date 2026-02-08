@@ -55,6 +55,7 @@ namespace TradeApp.Services
                 return;
             }
             var tradeCommand= _tradeCommandService.Parse(channelPost.Text);
+          
             var newTradeCommand=new TradeCommandModel()
             {
                 TradingAccountId=existingTelegramChannel.Id,
@@ -64,11 +65,23 @@ namespace TradeApp.Services
                 Trail=tradeCommand.Trail,
                 Risk=tradeCommand.Risk,
                 TradeType=TradeType.TELEGRAM,
-                CreatedAt =DateTime.UtcNow,
                 TakeProfits=tradeCommand.TakeProfits,
 
 
             };
+            newTradeCommand?.TradeStatuses?.Add(new TradeStatus()
+            {
+                Id=Guid.NewGuid(),
+                Status=Status.CREATED,
+                Time=DateTime.UtcNow
+            });
+            if (newTradeCommand == null)
+            {
+                string sendMessage = "Can not execute trade command. Please retry";
+                var sentMessage = await _botClient.SendMessage(channelPost.Chat.Id, sendMessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
+                Console.WriteLine($" Can not execute tradeCommand because newTradeCommand is null. ChatId:  {sentMessage.Id} ");
+                return;
+            }
             var createdTradeCommand=await _tradeCommandService.CreateTradeCommandAsync(newTradeCommand);
             if (createdTradeCommand == null)
             {

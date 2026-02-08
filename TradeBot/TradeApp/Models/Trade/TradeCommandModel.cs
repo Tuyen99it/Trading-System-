@@ -17,11 +17,12 @@ namespace TradeApp.Models
         public decimal StopLoss { get; set; }
         public TrailMode Trail { get; set; }
         public decimal Risk { get; set; }
-        public  TradeType  TradeType {get;set;}
+        public TradeType TradeType { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime UpdatedAt { get; set; } 
+
         public ICollection<TakeProfitModel> TakeProfits { get; set; }
+        public ICollection <TradeStatus>?  TradeStatuses {get;set;} =new List<TradeStatus>();
+
     }
 
     public class TakeProfit
@@ -46,6 +47,26 @@ namespace TradeApp.Models
         TELEGRAM,
         TRADINGVIEW,
         TEST
+    }
+    public class TradeStatus
+    {
+        public Guid Id { get; set; }
+        public Status Status {get;set;}
+        public DateTime Time {get;set;}
+        public Guid TradeCommandId {get;set;}
+        public TradeCommandModel TradeCommand {get;set;}
+
+    }
+    public enum Status
+    {
+        CREATED, // status after  trade command is created
+        UPDATE, // status trade command is updated
+        WAITING, // status trade command is waiting at buffer
+        ONGOING, // status trade command is executing  at MT5
+        DONE,    // status trade command is done
+        ERROR // status trade command is error
+
+
     }
 
 

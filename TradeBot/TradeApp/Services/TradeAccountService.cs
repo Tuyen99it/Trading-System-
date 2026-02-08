@@ -50,9 +50,9 @@ namespace TradeApp.Services
             
             return tradeAccountModel;
         }
-        public async Task<TradeAccountModel> GetTradeAccountByIdAsync(string Id)
+        public async Task<TradeAccountModel?> GetTradeAccountByIdAsync(Guid Id)
         {
-            if (string.IsNullOrEmpty(Id))
+            if (Id==Guid.Empty)
             {
                 throw new ArgumentException("Id cannot be null or empty", nameof(Id));
             }
@@ -69,7 +69,7 @@ namespace TradeApp.Services
             await _dbContext.SaveChangesAsync();
             return tradeAccountModel;
         }
-        public async Task<TradeAccountModel> TemporarilyDeleteTradeAccountAsync(string Id)
+        public async Task<TradeAccountModel> TemporarilyDeleteTradeAccountAsync(Guid Id)
         {
             var tradeAccountModel = await GetTradeAccountByIdAsync(Id);
             if (tradeAccountModel == null)
@@ -82,7 +82,7 @@ namespace TradeApp.Services
             await _dbContext.SaveChangesAsync();
             return tradeAccountModel;
         }
-        public async Task<TradeAccountModel> PermanentlyDeleteTradeAccountAsync(string Id)
+        public async Task<TradeAccountModel> PermanentlyDeleteTradeAccountAsync(Guid Id)
         {
             var tradeAccountModel = await GetTradeAccountByIdAsync(Id);
             if (tradeAccountModel == null)
@@ -93,9 +93,9 @@ namespace TradeApp.Services
             await _dbContext.SaveChangesAsync();
             return tradeAccountModel;
         }
-        public string   GetWebhookUrlConnectionbyIdAsync(string Id)
+        public string   GetWebhookUrlConnectionbyIdAsync(Guid Id)
         {
-            if (string.IsNullOrEmpty(Id))
+            if (Id==Guid.Empty)
             {
                 throw new ArgumentException("Name cannot be null or empty", nameof(Id));
             }
@@ -105,9 +105,9 @@ namespace TradeApp.Services
             return Path.Combine(rootUrl, "api", _config.WebhookUrlConnect, Id.ToString());
 
         }
-         public string GetMT5UrlConnectionbyIdAsync(string Id)
+         public string GetMT5UrlConnectionbyIdAsync(Guid Id)
         {
-            if (string.IsNullOrEmpty(Id))
+            if (Id==Guid.Empty)
             {
                 throw new ArgumentException("Id cannot be null or empty", nameof(Id));
             }

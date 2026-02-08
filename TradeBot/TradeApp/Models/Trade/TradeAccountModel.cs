@@ -17,6 +17,7 @@ namespace TradeApp.Models
         public string? WebhookUrlConnection { get; set; }
         public string? MT5UrlConnection { get; set; }
 
+        public bool isRunning {get;set;}=true;
         public bool IsActive { get; set; } = true;
         public bool isDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -24,6 +25,7 @@ namespace TradeApp.Models
         public bool IsWebhookConnected { get; set; }
         public bool IsMT5Connected { get; set; }
     }
+    
 
 
 }
