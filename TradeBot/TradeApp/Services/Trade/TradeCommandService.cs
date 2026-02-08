@@ -106,7 +106,7 @@ namespace TradeApp.Services
 
             return trade;
         }
-        public async Task<TradeCommandModel?> GetTradeCommandAsyncById(Guid Id)
+        public async Task<TradeCommandModel?> GetTradeCommandByIdAsync(Guid Id)
         {
             if (Id == null)
             {
@@ -116,6 +116,12 @@ namespace TradeApp.Services
 
 
         }
+        public async Task<TradeCommandModel?> GetTradeCommandIsPendingByTradeAccountIdAsync(Guid tradeAccountId)
+        {
+            if(tradeAccountId==Guid.Empty) throw new Exception("TradeAccountID at GetTradeCommandIsPending can not be null");
+            return await _dbContext.TradeCommands.Where(tc=>tc.TradeAccount.Id==tradeAccountId && tc.CurrentStatus==Status.CREATED).FirstOrDefaultAsync();
+        
+        }
         public async Task<TradeCommandModel> CreateTradeCommandAsync(TradeCommandModel model)
         {
             if (model == null) throw new Exception(" TradeCommand can not  be null");
@@ -124,27 +130,15 @@ namespace TradeApp.Services
             {
                 Id = Guid.NewGuid(),
                 Status = Status.CREATED,
+            
                 Time = DateTime.UtcNow
             });
+            model?.CurrentStatus=Status.CREATED;
             _dbContext.TradeCommands?.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
-        public async Task<TradeCommandModel> UpdateTradeCommandAsync(TradeCommandModel model)
-        {
-
-            var existingTradeCommand = await _dbContext.TradeCommands.Where(tc => tc.Id == model.Id).FirstOrDefaultAsync();
-            existingTradeCommand = model;
-            existingTradeCommand?.TradeStatuses?.Add(new TradeStatus
-            {
-                Id = Guid.NewGuid(),
-                Status = Status.UPDATE,
-                Time = DateTime.UtcNow
-            });
-            _dbContext.TradeCommands.Update(model);
-            await _dbContext.SaveChangesAsync();
-            return model;
-        }
+       
         public async Task<TradeCommandModel> DeleteTradeCommandAsync(TradeCommandModel model)
         {
 

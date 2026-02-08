@@ -18,6 +18,7 @@ namespace TradeApp.Models
         public TrailMode Trail { get; set; }
         public decimal Risk { get; set; }
         public TradeType TradeType { get; set; }
+        public Status CurrentStatus {get;set;}
 
 
         public ICollection<TakeProfitModel> TakeProfits { get; set; }
@@ -60,10 +61,8 @@ namespace TradeApp.Models
     public enum Status
     {
         CREATED, // status after  trade command is created
-        UPDATE, // status trade command is updated
-        WAITING, // status trade command is waiting at buffer
-        ONGOING, // status trade command is executing  at MT5
-        DONE,    // status trade command is done
+        MT5ONGOING, // status trade command is executing  at MT5
+        MT5DONE,    // status trade command is done
         ERROR // status trade command is error
 
 

@@ -24,6 +24,7 @@ namespace TradeApp.Services
            return await _dbContext.TradeAccounts.ToListAsync();
          
         }
+        
         public async Task<List<TradeAccountModel>> GetAllTradeAccountsByUserIdAsync(string userId )
         {
             if (string.IsNullOrEmpty(userId))
