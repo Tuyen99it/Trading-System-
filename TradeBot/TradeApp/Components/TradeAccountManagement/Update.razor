@@ -77,7 +77,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var existingTradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId.ToString());
+        var existingTradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId);
         if (existingTradeAccount != null)
         {
            Input.AccountName= existingTradeAccount.AccountName;

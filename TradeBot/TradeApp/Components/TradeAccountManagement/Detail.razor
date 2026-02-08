@@ -106,7 +106,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId.ToString());
+        tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(tradeAccountId);
         if (tradeAccount != null)
         {
             var user = await UserManager.FindByIdAsync(tradeAccount.UserId);
@@ -115,8 +115,8 @@
                 userName = await UserManager.GetUserNameAsync(user) ?? string.Empty;
             }
             userName = userName?.Contains("@") == true ? userName.Split('@')[0] : (userName ?? string.Empty);
-            webhookUrlConnection= TradeAccountService.GetWebhookUrlConnectionbyIdAsync(tradeAccount.Id.ToString());
-            mT5UrlConnection= TradeAccountService.GetMT5UrlConnectionbyIdAsync(tradeAccount.Id.ToString());
+            webhookUrlConnection= TradeAccountService.GetWebhookUrlConnectionbyIdAsync(tradeAccount.Id);
+            mT5UrlConnection= TradeAccountService.GetMT5UrlConnectionbyIdAsync(tradeAccount.Id);
         }
     }
     public void  OnNavToIndex()

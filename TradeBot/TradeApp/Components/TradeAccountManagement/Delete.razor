@@ -54,7 +54,7 @@
      public async Task  OnNavToDeleteAsync()
     {
 
-        var deletedAccount=await TradeAccountService.TemporarilyDeleteTradeAccountAsync(tradeAccountId.ToString());
+        var deletedAccount=await TradeAccountService.TemporarilyDeleteTradeAccountAsync(tradeAccountId);
         if (deletedAccount==null)
         {
             Message="Delete failed";
