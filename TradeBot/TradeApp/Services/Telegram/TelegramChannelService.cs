@@ -103,6 +103,12 @@ namespace TradeApp.Services
             return $"https://t.me/{botName}?start=channel_{telegramId}";
 
         }
+        public async Task<TelegramChannelModel>GetTelegramChannelByChatIdAsync(string chatId)
+        {
+            var existingTelegramChannel=await _dbContext.TelegramChannels.Where(tc=>tc.TelegramId==chatId).FirstOrDefaultAsync();
+            if(existingTelegramChannel==null) throw new Exception("Telegram ChatID is not existing");
+            return existingTelegramChannel;
+        }
 
 
 

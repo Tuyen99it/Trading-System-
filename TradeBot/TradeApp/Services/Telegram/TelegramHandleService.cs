@@ -18,13 +18,15 @@ namespace TradeApp.Services
         private readonly TelegramChannelService _tChannelService;
         private readonly TelegramPrivateChatChannelService _tPrivateChatChannelService;
         private readonly BotConfiguration _botConfig;
+        private readonly TradeCommandService _tradeCommandService;
 
-        public TelegramHandleService(TelegramBotClient botClient, TelegramPrivateChatService tPrivateChatService, TelegramChannelService tChannelService, IOptions<BotConfiguration> botConfig)
+        public TelegramHandleService(TelegramBotClient botClient, TelegramPrivateChatService tPrivateChatService, TelegramChannelService tChannelService, IOptions<BotConfiguration> botConfig,TradeCommandService tradeCommandService)
         {
             _botClient = botClient;
             _tPrivateChatService = tPrivateChatService;
             _tChannelService = tChannelService;
             _botConfig = botConfig.Value;
+            _tradeCommandService=tradeCommandService;
         }
         // telegram router
         public async Task HandleUpdateAsync(Update update, CancellationToken ct)
@@ -40,6 +42,56 @@ namespace TradeApp.Services
                 _ => UnknownUpdateHandlerAsync(update)
             });
         }
+
+        private async Task OnChannelPost(Message channelPost)
+        {
+            var existingTelegramChannel = await _tChannelService.GetTelegramChannelByChatIdAsync(channelPost.Chat.Id.ToString());
+            if (existingTelegramChannel == null)
+            {
+                string sendMessage = "You are not allowed to use this service";
+                // create NG inform to chat bot
+                var sentMessage = await _botClient.SendMessage(channelPost.Chat.Id, sendMessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
+                Console.WriteLine($" Owner created successfull. ChatId:  {sentMessage.Id} ");
+                return;
+            }
+            var tradeCommand= _tradeCommandService.Parse(channelPost.Text);
+            var newTradeCommand=new TradeCommandModel()
+            {
+                TradingAccountId=existingTelegramChannel.Id,
+                Symbol=tradeCommand.Symbol,
+                Side=tradeCommand.Side,
+                StopLoss=tradeCommand.StopLoss,
+                Trail=tradeCommand.Trail,
+                Risk=tradeCommand.Risk,
+                TradeType=TradeType.TELEGRAM,
+                CreatedAt =DateTime.UtcNow,
+                TakeProfits=tradeCommand.TakeProfits,
+
+
+            };
+            var createdTradeCommand=await _tradeCommandService.CreateTradeCommandAsync(newTradeCommand);
+            if (createdTradeCommand == null)
+            {
+                 string sendMessage = "Can not execute trade command. Please retry";
+                // create NG inform to chat bot
+                var sentMessage = await _botClient.SendMessage(channelPost.Chat.Id, sendMessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
+                Console.WriteLine($" Can not execute tradeCommand because can not create trade Command. ChatId:  {sentMessage.Id} ");
+                return;
+            }
+            // write to tradingCommand Cache in the future
+
+            {
+                //
+
+             string sendMessage = "Your trading command is executing....";
+                // create NG inform to chat bot
+                var sentMessage = await _botClient.SendMessage(channelPost.Chat.Id, sendMessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
+                Console.WriteLine($"Create TradeCommand successfull. ChatId:  {sentMessage.Id} ");
+                return;
+            }
+
+        }
+
         // handle router Reject/Approve user usage authority
         private async Task OnCallbackQuery(CallbackQuery callBackQuery)
         {
@@ -347,19 +399,18 @@ namespace TradeApp.Services
             Console.WriteLine($" Unknown message ");
             return;
         }
-        private async Task OnChannelPost(Message channelPost)
-        {
-            
-        }
+
 
         private async Task OnMyChatMember(ChatMemberUpdated myChatMember)
         {
             var telegramPrivateChat = await _tPrivateChatService.GetTelegramPrivateChatByTelegramChatId(myChatMember.From.Id.ToString());
-            if (telegramPrivateChat == null)
+            if (telegramPrivateChat == null || telegramPrivateChat?.Role == "Unknown" || telegramPrivateChat?.Role == "Viewer")
             {
-               
+                string sendmessage = $" You are not allow to use service";
+                var sentMessage = await _botClient.SendMessage(myChatMember.Chat.Id, sendmessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
+                Console.WriteLine($" User is not register telegram private chat {sentMessage.Id} ");
+
             }
-           
             var newTelegramChannel = new TelegramChannelModel()
             {
                 TelegramId = myChatMember.Chat.Id.ToString(),
@@ -377,20 +428,21 @@ namespace TradeApp.Services
             Console.WriteLine($" Create telegram channel successfull ");
             if (telegramPrivateChat.UserId == null)
             {
-                 string sendmessage = $"You have not setup trading strategy for this channel, Please visit to <a href= {_botConfig.BotWebhookUrl}/TradingAccount> Trading website- Create TradingAccount </a> ";
+                string sendmessage = $"You have not setup trading strategy for this channel, Please visit to <a href= {_botConfig.BotWebhookUrl}/TradingAccount> Trading website- Create TradingAccount </a> ";
                 var sentMessage = await _botClient.SendMessage(myChatMember.Chat.Id, sendmessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
                 Console.WriteLine($" User in channel do not setup trading account for this channel ");
                 return;
             }
             else
             {
-                 string sendmessage = $"You had configured trading account for this channel. Let's get started ";
+                string sendmessage = $"You had configured trading account for this channel. Let's get started ";
                 var sentMessage = await _botClient.SendMessage(myChatMember.Chat.Id, sendmessage, parseMode: ParseMode.Html, replyMarkup: new ReplyKeyboardRemove());
                 Console.WriteLine($"Channel had config ");
                 return;
             }
-            
+
         }
+
 
 
 

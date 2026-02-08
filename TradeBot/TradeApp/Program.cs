@@ -23,6 +23,7 @@ builder.Services.AddScoped<TelegramPrivateChatService>();
 builder.Services.AddScoped<TelegramPrivateChatChannelService>();
 builder.Services.AddScoped<TelegramChannelService>();
 builder.Services.AddScoped<ApplicationUserChannelService>();
+builder.Services.AddScoped<TradeCommandService>();
 // register Dipendency Injections to Projects
 builder.Services.AddScoped<TradeAccountService>();
 

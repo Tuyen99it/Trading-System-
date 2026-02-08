@@ -16,8 +16,8 @@ namespace TradeApp.Services
         private readonly ApplicationDbContext _dbContext;
 
         private readonly BotConfiguration _botConfig;
-        private readonly IHttpContextAccessor _httpContextAccessor;
-        public TradeCommandService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config, IHttpContextAccessor httpContextAccessor)
+
+        public TradeCommandService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config)
         {
             _dbContext = dbContext;
             _botConfig = config.Value;
@@ -106,53 +106,48 @@ namespace TradeApp.Services
 
             return trade;
         }
-         public async Task<TradeCommandModel> GetTradeCommandAsyncById(Guid Id)
+        public async Task<TradeCommandModel?> GetTradeCommandAsyncById(Guid Id)
         {
-            if(Id==null)
+            if (Id == null)
             {
                 throw new NullReferenceException("TradeCommandId can not null");
             }
-           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==Id).FirstOrDefaultAsync();
-            if (existingTradeCommand==null)
-            {
-                throw new NullReferenceException(" can not find trade command with ID");
+            return await _dbContext.TradeCommands.Where(tc => tc.Id == Id).FirstOrDefaultAsync();
 
-            }
-          
-            _dbContext.TradeCommands.Remove(existingTradeCommand);
-            await _dbContext.SaveChangesAsync();
-            return existingTradeCommand;
+
         }
         public async Task<TradeCommandModel> CreateTradeCommandAsync(TradeCommandModel model)
         {
-            await Validate(model);
-            model.CreatedAt=DateTime.UtcNow;
+            model=await  ValidateTradeCommandAsync(model);
+            model.CreatedAt = DateTime.UtcNow;
             _dbContext.TradeCommands.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
-         public async Task<TradeCommandModel> UpdateTradeCommandAsync(TradeCommandModel model)
+        public async Task<TradeCommandModel> UpdateTradeCommandAsync(TradeCommandModel model)
         {
 
-           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==model.Id).FirstOrDefaultAsync();
-           existingTradeCommand=model;
-            existingTradeCommand.UpdatedAt=DateTime.UtcNow;
+            var existingTradeCommand = await _dbContext.TradeCommands.Where(tc => tc.Id == model.Id).FirstOrDefaultAsync();
+            existingTradeCommand = model;
+            existingTradeCommand.UpdatedAt = DateTime.UtcNow;
             _dbContext.TradeCommands.Update(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
-          public async Task<TradeCommandModel> DeleteTradeCommandAsync(TradeCommandModel model)
+        public async Task<TradeCommandModel> DeleteTradeCommandAsync(TradeCommandModel model)
         {
 
-           var  existingTradeCommand=await _dbContext.TradeCommands.Where(tc=>tc.Id==model.Id).FirstOrDefaultAsync();
-          
+            var existingTradeCommand = await _dbContext.TradeCommands.Where(tc => tc.Id == model.Id).FirstOrDefaultAsync();
+
             _dbContext.TradeCommands.Remove(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
-        
-        private async Task Validate(TradeCommandModel trade)
+
+        public async Task<TradeCommandModel> ValidateTradeCommandAsync(TradeCommandModel trade)
         {
+            var defaultTradeCommnad=await GetDefaultTradeCommandByAppTradeAccountAsync(trade.TradingAccountId);
+            if (defaultTradeCommnad==null) throw new Exception($"Default tradcommand of {trade.TradingAccountId} is not existing");
             if (string.IsNullOrWhiteSpace(trade.Symbol))
                 throw new Exception("Symbol is required");
 
@@ -165,12 +160,22 @@ namespace TradeApp.Services
             if (trade.StopLoss <= 0)
                 throw new Exception("Invalid Stop Loss");
 
-            if (trade.Risk <= 0 || trade.Risk > 5)
-                throw new Exception("Risk must be between 0 and 5%");
+            if (trade.Risk == 0)
+            {
+                trade.Risk = defaultTradeCommnad.Risk;
+            }
+            return trade;
         }
-        private static string Normalize(string? text)
+        private static string? Normalize(string? text)
         {
-            return text?.Trim().ToUpperInvariant();
+            if (string.IsNullOrEmpty(text)) throw new NullReferenceException("Tex can not null");
+            return text?.Trim()?.ToUpperInvariant();
         }
+        private async Task<TradeCommandModel?> GetDefaultTradeCommandByAppTradeAccountAsync(Guid tradeAccountId)
+        {
+            if(tradeAccountId == Guid.Empty) throw new NullReferenceException("TradeAccountId can not null");
+            return await _dbContext.TradeCommands.Where(tc=>(tc.TradingAccountId==tradeAccountId)&&(tc.TradeType==TradeType.DEFAULT)).FirstOrDefaultAsync();
+        }
+        
     }
 }

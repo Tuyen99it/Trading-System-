@@ -218,3 +218,4 @@ C:\Users\nguye\Documents\TradeBot\TradeBot\TradeApp\obj\Debug\net10.0\refint\Tra
 C:\Users\nguye\Documents\TradeBot\TradeBot\TradeApp\obj\Debug\net10.0\TradeApp.pdb
 C:\Users\nguye\Documents\TradeBot\TradeBot\TradeApp\obj\Debug\net10.0\TradeApp.genruntimeconfig.cache
 C:\Users\nguye\Documents\TradeBot\TradeBot\TradeApp\obj\Debug\net10.0\ref\TradeApp.dll
+C:\Users\nguye\Documents\TradeBot\TradeBot\TradeApp\obj\Debug\net10.0\TradeApp.sourcelink.json

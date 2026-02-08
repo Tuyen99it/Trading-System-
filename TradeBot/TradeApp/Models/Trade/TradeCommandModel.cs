@@ -17,6 +17,7 @@ namespace TradeApp.Models
         public decimal StopLoss { get; set; }
         public TrailMode Trail { get; set; }
         public decimal Risk { get; set; }
+        public  TradeType  TradeType {get;set;}
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } 
@@ -38,6 +39,13 @@ namespace TradeApp.Models
         NONE,
         AFTER_TP1,
         AFTER_TP2
+    }
+    public enum TradeType
+    {
+        DEFAULT,
+        TELEGRAM,
+        TRADINGVIEW,
+        TEST
     }
 
 
