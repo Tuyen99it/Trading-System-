@@ -331,3 +331,9 @@ when invite a new Chat and in private chatroon::
   }
 }
 -
+- Authorization
+The sample contains the following authorization handlers:
+
+ContactIsOwnerAuthorizationHandler: Ensures that a user can only edit their data.
+ContactManagerAuthorizationHandler: Allows managers to approve or reject contacts.
+ContactAdministratorsAuthorizationHandler: Allows administrators to approve or reject contacts and to edit/delete contacts.

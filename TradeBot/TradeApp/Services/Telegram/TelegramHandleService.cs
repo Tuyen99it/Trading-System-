@@ -20,13 +20,14 @@ namespace TradeApp.Services
         private readonly BotConfiguration _botConfig;
         private readonly TradeCommandService _tradeCommandService;
 
-        public TelegramHandleService(TelegramBotClient botClient, TelegramPrivateChatService tPrivateChatService, TelegramChannelService tChannelService, IOptions<BotConfiguration> botConfig,TradeCommandService tradeCommandService)
+        public TelegramHandleService(ITelegramBotClient botClient, TelegramPrivateChatService tPrivateChatService, TelegramChannelService tChannelService, IOptions<BotConfiguration> botConfig, TradeCommandService tradeCommandService, TelegramPrivateChatChannelService tPrivateChatChannelService)
         {
             _botClient = botClient;
             _tPrivateChatService = tPrivateChatService;
             _tChannelService = tChannelService;
             _botConfig = botConfig.Value;
-            _tradeCommandService=tradeCommandService;
+            _tradeCommandService = tradeCommandService;
+            _tPrivateChatChannelService = tPrivateChatChannelService;
         }
         // telegram router
         public async Task HandleUpdateAsync(Update update, CancellationToken ct)

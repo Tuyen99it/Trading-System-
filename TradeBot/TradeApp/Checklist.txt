@@ -1,0 +1,4 @@
+TradeController: Done → Read Telegram chat/Indicator alert, Excecute in MT5,
+Account Component: Done → Login user
+TradeAccount: Create TradeAccount
+

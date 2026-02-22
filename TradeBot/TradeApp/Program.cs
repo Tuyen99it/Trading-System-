@@ -8,6 +8,7 @@ using TradeApp.Models;
 using TradeApp.Configuration;
 using TradeApp.Services;
 using Telegram.Bot;
+using Microsoft.AspNetCore.Authorization;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -25,6 +26,7 @@ builder.Services.AddScoped<TelegramChannelService>();
 builder.Services.AddScoped<ApplicationUserChannelService>();
 builder.Services.AddScoped<TradeCommandService>();
 builder.Services.AddScoped<TelegramHandleService>();
+builder.Services.AddScoped<TradingViewHandleService>();
 // register Dipendency Injections to Projects
 builder.Services.AddScoped<TradeAccountService>();
 
@@ -57,12 +59,30 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddRoles<UserRole>() //Add Role services to Identity
     .AddSignInManager()
     .AddDefaultTokenProviders();
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy= new AuthorizationPolicyBuilder()
+                                .RequireAuthenticatedUser()
+                                .Build();
+});
 builder.Services.AddControllers();
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+// Create test account
+using (var scope = app.Services.CreateScope())
+{
+    var services =scope.ServiceProvider;
+    var context =services.GetRequiredService<ApplicationDbContext>();
+    context.Database.Migrate();
+
+
+    var testUserPw=builder.Configuration.GetValue<string>("SeedUserPW");
+    await SeedData.Initialize(services,testUserPw);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

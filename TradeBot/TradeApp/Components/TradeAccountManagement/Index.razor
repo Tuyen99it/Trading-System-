@@ -23,6 +23,8 @@
 }
 else
 {
+    @* Create filter tab-bar status here *@
+
     <table class="table">
         <thead>
             <tr>
@@ -72,6 +74,7 @@ else
     {
         tradeAccounts = await TradeAccountService.GetAllTradeAccountsAsync();
     }
+    public UserRoleStatus UserRoleStatus {get;set;}
     @code {
 
         public void NavToCreate()

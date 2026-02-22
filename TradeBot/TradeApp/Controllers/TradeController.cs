@@ -7,6 +7,8 @@ using TradeApp.Services;
 using TradeApp.Models;
 using TradeApp.Dtos;
 using Microsoft.EntityFrameworkCore.Design;
+using System.Text.Json.Nodes;
+using System.Text.Json;
 namespace TradeApp.Controllers
 {
     [ApiController]
@@ -19,7 +21,12 @@ namespace TradeApp.Controllers
         private readonly TradingViewHandleService _tradingViewHandleService;
         private readonly TradeAccountService _tradeAccountService;
         private readonly TradeCommandService _tradeCommandService;
-        public TradeController(ITelegramBotClient botClient, IOptions<BotConfiguration> botConfig, TelegramHandleService tHandleService, TradingViewHandleService tradingViewHandleService, TradeAccountService tradeAccountService, TradeCommandService tradeCommandService)
+        public TradeController(ITelegramBotClient botClient,
+                                IOptions<BotConfiguration> botConfig,
+                                TelegramHandleService tHandleService,
+                                TradingViewHandleService tradingViewHandleService,
+                                TradeAccountService tradeAccountService,
+                                TradeCommandService tradeCommandService)
         {
             _botClient = botClient;
             _botConfig = botConfig.Value;
@@ -28,27 +35,31 @@ namespace TradeApp.Controllers
             _tradeAccountService = tradeAccountService;
             _tradeCommandService = tradeCommandService;
         }
+        [HttpGet("setWebhook")]
+        public async Task<string> SetWebHook(CancellationToken ct)
+        {
+            var webhookUrl = _botConfig.BotWebhookUrl.AbsoluteUri;
+            await _botClient.SetWebhook(webhookUrl, allowedUpdates: [], secretToken: _botConfig.SecretToken, cancellationToken: ct);
+            return $"Webhook set to {webhookUrl}";
+        }
+
         [HttpPost("telegram")]
         public async Task<IActionResult> TelegramPostAsync([FromBody] Update update, CancellationToken ct)
         {
+            Console.WriteLine(JsonSerializer.Serialize(update));
             if (Request.Headers["X-Telegram-Bot-Api-Secret-Token"] != _botConfig.SecretToken)
             {
                 return Unauthorized();
             }
-            try
-            {
-                // Excecute bot logic here
-                await _tHandleService.HandleUpdateAsync(update, ct);
-            }
-            catch (Exception ex)
-            {
-                // Handle exception
-                Console.WriteLine($" Telegram handle exception: " + ex.Message);
-            }
+
+
+            // Excecute bot logic here
+            await _tHandleService.HandleUpdateAsync(update, ct);
+
             return Ok("Handle Telegram command successfull");
         }
         [HttpGet("telegram")]
-        public async Task<IActionResult> GetAsync()
+        public async Task<IActionResult> TelegramGetAsync()
         {
             return Ok(new { Text = "Test API" });
         }
@@ -81,14 +92,14 @@ namespace TradeApp.Controllers
             {
                 return NotFound("There is no pending trade command");
             }
-            excuteTradeCommand.CurrentStatus=Status.MT5ONGOING;
-            var newStatus =new TradeStatus()
+            excuteTradeCommand.CurrentStatus = Status.MT5ONGOING;
+            var newStatus = new TradeStatus()
             {
-                Id=Guid.NewGuid(),
-                Status=Status.MT5ONGOING,
-                Time=DateTime.UtcNow
+                Id = Guid.NewGuid(),
+                Status = Status.MT5ONGOING,
+                Time = DateTime.UtcNow
             };
-            var tradeCommandOnGoing= await _tradeCommandService.AddTradeCommandStatusAsync(excuteTradeCommand,newStatus);
+            var tradeCommandOnGoing = await _tradeCommandService.AddTradeCommandStatusAsync(excuteTradeCommand, newStatus);
             if (excuteTradeCommand == null)
             {
                 return Conflict(" Can not update strade status");
@@ -98,34 +109,34 @@ namespace TradeApp.Controllers
             return Ok(tradeCommandOnGoing);
         }
         [HttpGet("status")]
-        public async Task<IActionResult> StatusGetAsync([FromQuery] Guid tradeCommandId,[FromQuery] Status status)
+        public async Task<IActionResult> StatusGetAsync([FromQuery] Guid tradeCommandId, [FromQuery] Status status)
         {
             // get tradeAccountFrom TradeAccountId
             if (tradeCommandId == Guid.Empty) throw new Exception("Tradeing Account can not be null or empty");
-            
-           
-           var existingTradeCommand = await _tradeCommandService.GetTradeCommandByIdAsync(tradeCommandId);
+
+
+            var existingTradeCommand = await _tradeCommandService.GetTradeCommandByIdAsync(tradeCommandId);
             if (existingTradeCommand == null)
             {
                 return NotFound("Can not find Trade command from TradeCommandId");
             }
-           var newstatus=new TradeStatus()
-           {
-               Id=Guid.NewGuid(),
-               Status=status,
-               Time=DateTime.UtcNow
+            var newstatus = new TradeStatus()
+            {
+                Id = Guid.NewGuid(),
+                Status = status,
+                Time = DateTime.UtcNow
 
-           };
-           
-           var updateTradeCommand=await _tradeCommandService.AddTradeCommandStatusAsync(existingTradeCommand,newstatus);
+            };
+
+            var updateTradeCommand = await _tradeCommandService.AddTradeCommandStatusAsync(existingTradeCommand, newstatus);
             if (existingTradeCommand == null)
             {
-                
+
                 return Conflict("Can not update status for Trade command ");
             }
-           
+
             // ✅ THIS returns JSON
-            return Ok("Update successfull");
+            return Ok(updateTradeCommand);
         }
 
 

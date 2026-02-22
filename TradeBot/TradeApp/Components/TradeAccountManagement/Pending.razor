@@ -1,0 +1,104 @@
+@page "/TradeAccounts"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.EntityFrameworkCore.Storage.ValueConversion
+@using TradeApp.Components.Account.Layout
+@using TradeApp.Data
+@using TradeApp.Services
+
+@inject TradeAccountService TradeAccountService
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Trade Accounts Pending</PageTitle>
+
+<h2>Trade Account Pending</h2>
+
+@if (pendingTradeAccounts == null || pendingTradeAccounts.Count == 0)
+{
+    <p>There is no Trade Account Pending here</p>
+}
+else
+{
+    @* Create filter tab-bar status here *@
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Name</th>
+               
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int index = 1;
+            }
+            @foreach (var account in pendingTradeAccounts)
+            {
+
+                <tr>
+                    <th scope="row">@index</th>
+                    <td>@account.AccountName</td>
+                    @* <td>@account.TelegramChannelId</td> *@
+                    
+
+                    <td>
+                        <button type="button" class="btn btn-link" @onclick="() => OnApproved(account.Id)"> Approve
+                    </button>
+                    <button type="button" class="btn btn-link" @onclick="() => OnRejected(account.Id)"> Reject
+                    </button>
+                  </td
+                
+            </tr>
+            index++;
+        }
+
+
+    </tbody>
+</table>
+
+}
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+    private List<TradeAccountModel> pendingTradeAccounts = new List<TradeAccountModel>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        pendingTradeAccounts = await TradeAccountService.GetAllTradeAccountsAsync();
+    }
+    public UserRoleStatus UserRoleStatus { get; set; }
+    @code {
+
+        public async Task OnApproved(Guid accountId)
+        {
+            var tradeAccount = await TradeAccountService.GetTradeAccountByIdAsync(accountId);
+            if (tradeAccount == null)
+            {
+                Console.WriteLine("Account not found");
+                return;
+            }
+            tradeAccount.TradeAccontStatus = TradeAccountStatus.Approved;
+            await TradeAccountService.UpdateTradeAccountAsync(tradeAccount);
+            StateHasChanged();
+
+        }
+        public async Task OnRejected(Guid accountId){
+            var tradeAccount =await TradeAccountService.GetTradeAccountByIdAsync(accountId);
+             if (tradeAccount == null)
+            {
+                Console.WriteLine("Account not found");
+                return;
+            } 
+            tradeAccount.TradeAccontStatus = TradeAccountStatus.Rejected;
+            await TradeAccountService.UpdateTradeAccountAsync(tradeAccount);
+            StateHasChanged();
+        }
+    }
+
+}

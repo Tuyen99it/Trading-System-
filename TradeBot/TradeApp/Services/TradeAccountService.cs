@@ -39,6 +39,11 @@ namespace TradeApp.Services
             }
             return await _dbContext.TradeAccounts.Where(t => t.UserId == userId).ToListAsync();
         }
+        public async Task<List<TradeAccountModel>> GetTradeAccountsStatusAsync(TradeAccountStatus status )
+        {
+           return await _dbContext.TradeAccounts.Where(t=>t.TradeAccontStatus==status).ToListAsync();
+        
+        }
         public async Task<TradeAccountModel> CreateTradeAccountAsync(TradeAccountModel tradeAccountModel)
         {
             if (tradeAccountModel == null)
