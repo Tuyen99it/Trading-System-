@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Telegram.Bot.Types;
-using TradeApp.Models;
 namespace TradeApp.Data
 {
     public class SeedData

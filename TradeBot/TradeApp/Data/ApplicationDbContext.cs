@@ -1,10 +1,14 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TradeApp.Components;
 using TradeApp.Models;
 namespace TradeApp.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+public class ApplicationDbContext 
+    : IdentityDbContext<ApplicationUser, IdentityRole, string>
 {
+
 
     public DbSet<TradeAccountModel> TradeAccounts { get; set; } = default!;
     public DbSet<TelegramPrivateModel> TelegramPrivateChats { get; set; } = default!;
@@ -13,8 +17,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TelegramChannelModel> TelegramChannels { get; set; } = default!;
     public DbSet<TradeCommandModel> TradeCommands { get; set; } = default!;
     public DbSet<TakeProfitModel> TakeProfits { get; set; } = default!;
-    public DbSet<TradeStatus> TradeStatus {get;set;} =default!;
-
+    public DbSet<TradeStatus> TradeStatus { get; set; } = default!;
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options){}
+   
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

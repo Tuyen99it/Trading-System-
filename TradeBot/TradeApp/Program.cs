@@ -58,13 +58,13 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = true;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
+    .AddRoles<IdentityRole>() //Add Role services to Identity
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddRoles<UserRole>() //Add Role services to Identity
     .AddSignInManager()
     .AddDefaultTokenProviders();
 builder.Services.AddAuthorization(options =>
 {
-    options.FallbackPolicy= new AuthorizationPolicyBuilder()
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
                                 .RequireAuthenticatedUser()
                                 .Build();
 });
@@ -72,16 +72,16 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
-// Create test account
+//Create test account
 using (var scope = app.Services.CreateScope())
 {
-    var services =scope.ServiceProvider;
-    var context =services.GetRequiredService<ApplicationDbContext>();
-    context.Database.Migrate();
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<ApplicationDbContext>();
+   
 
 
-    var testUserPw=builder.Configuration.GetValue<string>("SeedUserPW");
-    await SeedData.Initialize(services,testUserPw);
+    var testUserPw = builder.Configuration.GetValue<string>("SeedUserPW")??"Test@1234";
+    await SeedData.Initialize(services, testUserPw);
 }
 
 // Configure the HTTP request pipeline.
