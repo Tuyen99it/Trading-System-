@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Identity;
+
 
 namespace TradeApp.Models
 {
@@ -9,11 +7,13 @@ namespace TradeApp.Models
     {
         public Guid Id { get; set; }
 
-        public Guid TradingAccountId { get; set; }         // Trading Account
-        public TradeAccountModel TradeAccount { get; set; }
-
-        public string Symbol { get; set; }
+        public Guid TradeAccountId { get; set; } =default!;    // Trading Account
+        public TradeAccountModel TradeAccount { get; set; }=default!;
+        public CommandType Type {get;set;  }
+        public bool isDeleted {get;set;} = false;
+        public string Symbol { get; set; }=default!; // e.g. "XAUUSD"
         public TradeSide Side { get; set; }
+        public OrderType OrderType {get;set;}
         public decimal StopLoss { get; set; }
         public TrailMode Trail { get; set; }
         public decimal Risk { get; set; }
@@ -21,13 +21,26 @@ namespace TradeApp.Models
         public Status CurrentStatus {get;set;}
 
 
-        public ICollection<TakeProfitModel> TakeProfits { get; set; }
-        public ICollection <TradeStatus>?  TradeStatuses {get;set;} =new List<TradeStatus>();
+        public ICollection<TakeProfitModel> TakeProfits { get; set; }= new List<TakeProfitModel>();
+        public ICollection <TradeStatusModel>  TradeStatuses {get;set;} =new List<TradeStatusModel>();
+        public ICollection <PositionModel>  Positions {get;set;} =new List<PositionModel>();
 
+    }
+    public enum OrderType
+    {
+        MARKET,
+        LIMIT
+    }
+    public enum CommandType
+    {
+        Telegram,
+        TradingView,
+        Manual
     }
 
     public class TakeProfit
     {
+        public Guid Id { get; set; }
         public decimal Price { get; set; }            // 2040
         public int Percent { get; set; }              // 50
     }
@@ -49,7 +62,7 @@ namespace TradeApp.Models
         TRADINGVIEW,
         TEST
     }
-    public class TradeStatus
+    public class TradeStatusModel
     {
         public Guid Id { get; set; }
         public Status Status {get;set;}
@@ -62,8 +75,10 @@ namespace TradeApp.Models
     {
         CREATED, // status after  trade command is created
         MT5ONGOING, // status trade command is executing  at MT5
-        MT5DONE,    // status trade command is done
-        ERROR // status trade command is error
+        EXECUTTING,    // status trade command is executing at broker
+        STOPPED, // status trade command is stopped by user
+        ERROR, // status trade command is error
+        ALL
 
 
     }

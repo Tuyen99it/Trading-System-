@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.SqlServer;
 using TradeApp.Components;
 using TradeApp.Components.Account;
 using TradeApp.Data;
@@ -9,6 +10,7 @@ using TradeApp.Configuration;
 using TradeApp.Services;
 using Telegram.Bot;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.CodeAnalysis.Options;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -46,10 +48,11 @@ builder.Services.AddAuthentication(options =>
     .AddIdentityCookies();
 // add TradeAccountConfig
 builder.Services.Configure<TradeAccountConfig>(builder.Configuration.GetSection("TradeAccountConfig"));
-//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseInMemoryDatabase("TradeAppDB") // use InMemory for simplicity
-                                              // options.UseSqlite(connectionString)
+    options.UseSqlServer(connectionString)
+    // options.UseInMemoryDatabase("TradeAppDB") // use InMemory for simplicity
+    //                                           // options.UseSqlite(connectionString)
     );
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 

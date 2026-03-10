@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Identity;
+
 
 namespace TradeApp.Models
 {
@@ -10,27 +8,29 @@ namespace TradeApp.Models
 
         public Guid Id { get; set; }
 
-        public string AccountName { get; set; } = "Default";
-        public string UserId { get; set; }
+        public string AccountName { get; set; } = default!;
+        public Guid TelegramChannelId {get;set;}=default!;
+        public TelegramChannelModel TelegramChannel {get;set;}=default!;
 
-        public ApplicationUser User { get; set; }
+        public Guid UserId { get; set; } = default!;
+        public ApplicationUser User { get; set; } = default!;
         public string? WebhookUrlConnection { get; set; }
         public string? MT5UrlConnection { get; set; }
-
-        public bool isRunning { get; set; } = true;
-        public bool IsActive { get; set; } = true;
-        public bool isDeleted { get; set; } = false;
+        public TradeAccountStatus TradeAccontStatus { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
+        public bool isDeleted { get; set; } = false;
         public bool IsWebhookConnected { get; set; }
         public bool IsMT5Connected { get; set; }
-        public TradeAccountStatus TradeAccontStatus { get; set; } 
+        public ICollection<TradeCommandModel>? TradeCommands {get;set;} = new List<TradeCommandModel>();
+        public ICollection<PositionModel>? Positions {get;set;} = new List<PositionModel>();
+
     }
     public enum TradeAccountStatus
     {
-        Pending,
-        Approved,   
-        Rejected
+       Running,
+       Stopped,
+       All
     }
 
 

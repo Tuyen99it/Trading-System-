@@ -9,18 +9,19 @@ namespace TradeApp.Models
     {
 
         public Guid Id { get; set; }
-        public string? Title { get; set; } 
-
-        public string? TelegramId { get; set; }
-        public string? ChatType {get;set;}
-      
+        public string ChannelName { get; set; } =default!;
+        public Guid TelegramUserId {get;set;}
+        public TelegramUserModel TelegramUser {get;set;}=default!;
+         public Guid UserId {get;set;}
+        public ApplicationUser User {get;set;}=default!;
+        public long TelegramChannelChatId {get;set;} =default!;
         public bool isDeleted { get; set; } = false;
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; } 
         public DateTime? UpdatedAt { get; set; }
         public string? ChannelLink {get;set;} =default!;
-        public ICollection<TelegramPrivateChannelModel>TelegramPrivateChannels {get;set;}
-        public ICollection<ApplicationUserChannelModel>ApplicationUserChannels {get;set;}
-       
+       public Guid? TradeAccountId {get;set;}
+       public TradeAccountModel? TradeAccount {get;set;}
+
     }
 
 

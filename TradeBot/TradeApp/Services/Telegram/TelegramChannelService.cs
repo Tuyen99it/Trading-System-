@@ -6,112 +6,137 @@ using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.AspNetCore.Identity;
+using TradeApp.Interface;
 namespace TradeApp.Services
 {
-    public class TelegramChannelService
+    public class TelegramChannelService : ITelegramChannel
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly ILogger<TelegramChannelService> _logger;
 
-        private readonly BotConfiguration _botConfig;
-        private readonly IHttpContextAccessor _httpContextAccessor;
-        public TelegramChannelService(ApplicationDbContext dbContext, IOptions<BotConfiguration> config, IHttpContextAccessor httpContextAccessor)
+        public TelegramChannelService(ApplicationDbContext dbContext, ILogger<TelegramChannelService> logger)
         {
             _dbContext = dbContext;
-            _botConfig = config.Value;
-            _httpContextAccessor = httpContextAccessor;
-        }
-        public async Task<List<TelegramChannelModel>> GetAllTelegramChannelAsync()
-        {
-            return await _dbContext.TelegramChannels.ToListAsync();
+            _logger = logger;
 
         }
-        public async Task<List<TelegramChannelModel>> GetAllTelegramChannelByUserIdAsync(Guid? userId)
-        {
-            if (userId == null)
-            {
-                throw new ArgumentNullException("UserId cannot be null or empty", nameof(userId));
-            }
-            // retrive userId
-            var user = await _dbContext.Users.FindAsync(userId);
-            if (user == null)
-            {
-                throw new OperationException($"User with ID {userId} does not exist.");
-            }
-            return await _dbContext.TelegramChannels.Where(tc => tc.ApplicationUserChannels.Any(uc => uc.ApplicationUserId == userId)).ToListAsync();
-        }
+
         public async Task<TelegramChannelModel> CreateTelegramChannelAsync(TelegramChannelModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
-            model.ChannelLink = GenerateChannelLink(model.TelegramId);
+            if (IsExistingTelegramChannelByIdAsync(model.Id))
+            {
+                throw new InvalidOperationException($"Telegram user with Id {model.Id} already exists.");
+            }
             model.CreatedAt = DateTime.UtcNow;
-
             _dbContext.TelegramChannels.Add(model);
             await _dbContext.SaveChangesAsync();
+            return model;
+        }
 
-            return model;
-        }
-        public async Task<TelegramChannelModel?> GetTelegramChannelByIdAsync(Guid? Id)
+        public async Task<List<TelegramChannelModel>> GetAllTelegramChannelAsync( bool isDeleted = false)
         {
-            if (Id == null)
-            {
-                throw new ArgumentException("Id cannot be null or empty", nameof(Id));
-            }
-            return await _dbContext.TelegramChannels.FindAsync(Id);
+            return await _dbContext.TelegramChannels.Where(tu => tu.isDeleted == isDeleted).ToListAsync();
         }
-        public async Task<TelegramChannelModel> UpdateTelegramChannelAsync(TelegramChannelModel model)
+
+        public async Task<TelegramChannelModel?> GetTelegramChannelByIdAsync(Guid id, bool isDeleted = false)
+        {
+            return await _dbContext.TelegramChannels.Where(tu => tu.Id == id && tu.isDeleted == isDeleted).FirstOrDefaultAsync();
+        }
+
+       
+
+        public async Task<TelegramChannelModel?> GetTelegramChannelByTelegramChannelChatIdAsync(long TelegramChannelChatId, bool isDeleted = false)
+        {
+            return await _dbContext.TelegramChannels.Where(tu => tu.TelegramChannelChatId == TelegramChannelChatId && tu.isDeleted == isDeleted).FirstOrDefaultAsync();
+        }
+
+       
+
+        public async Task<List<TelegramChannelModel>> GetTelegramChannelsByApplicationUserIdAsync(Guid userId, bool isDeleted = false)
+        {
+            return await _dbContext.TelegramChannels.Where(tu => tu.UserId == userId && tu.isDeleted == isDeleted).ToListAsync();
+        }
+
+       
+
+        public async Task<List<TelegramChannelModel>> GetTelegramChannelsByTelegramChatIdAsync(long telegramChatId, bool isDeleted = false)
+        {
+           return await _dbContext.TelegramChannels.Where(tc=>tc.isDeleted==isDeleted&&tc.TelegramUser.TelegramChatId==telegramChatId).ToListAsync();
+        }
+
+        public async Task<List<TelegramChannelModel>> GetTelegramChannelsByTelegramUserIdAsync(Guid telegramUserId, bool isDeleted = false)
+        {
+             return await _dbContext.TelegramChannels.Where(tu => tu.TelegramUserId == telegramUserId && tu.isDeleted == isDeleted).ToListAsync();
+        }
+
+        public async Task<bool> LinkedTelegramChatWithApplicationUserAsync(long TelegramChannelId, Guid userId)
+        {
+            return await _dbContext.TelegramChannels.Where(tu => tu.TelegramChannelChatId == TelegramChannelId && tu.UserId == userId).FirstOrDefaultAsync() != null;
+
+        }
+
+        public async Task<TelegramChannelModel> PerDeleteTelegramChannelAsync(TelegramChannelModel model)
         {
             if (model == null)
             {
-                throw new ArgumentNullException($"{nameof(model)} can not be null");
+                throw new ArgumentNullException(nameof(model));
             }
-            model.UpdatedAt = DateTime.UtcNow;
-            _dbContext.TelegramChannels.Update(model);
-            await _dbContext.SaveChangesAsync();
-            return model;
-        }
-        public async Task<TelegramChannelModel> TemporarilyDeleteTelegramChannelAsync(Guid Id)
-        {
-            var model = await GetTelegramChannelByIdAsync(Id);
-            if (model == null)
+            if (!IsExistingTelegramChannelByIdAsync(model.Id))
             {
-                throw new ArgumentNullException($"{nameof(model)} can not be null");
+                throw new InvalidOperationException($"Telegram user with Id {model.Id} does not exist.");
             }
-            model.isDeleted = true;
-            model.UpdatedAt = DateTime.UtcNow;
-            _dbContext.TelegramChannels.Update(model);
-            await _dbContext.SaveChangesAsync();
-            return model;
-        }
-        public async Task<TelegramChannelModel> PermanentlyDeleteTelegramChannelAsync(Guid Id)
-        {
-            var model = await GetTelegramChannelByIdAsync(Id);
-            if (model == null)
-            {
-                throw new ArgumentNullException($"{nameof(model)} can not be null");
-            }
+
             _dbContext.TelegramChannels.Remove(model);
+            _dbContext.SaveChanges();
+            return model;
+        }
+
+        public async Task<TelegramChannelModel> TempDeletetTelegramChannelAsync(TelegramChannelModel model)
+        {
+            if (model == null)
+            {
+                throw new ArgumentNullException(nameof(model));
+            }
+            if (!IsExistingTelegramChannelByIdAsync(model.Id))
+            {
+                throw new InvalidOperationException($"Telegram user with Id {model.Id} does not exist.");
+            }
+            model.isDeleted=true;
+            model.UpdatedAt=DateTime.UtcNow;
+            _dbContext.TelegramChannels.Update(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
-        private string GenerateChannelLink(string telegramId)
+
+        public async  Task<TelegramChannelModel> UpdateTelegramChannelAsync(TelegramChannelModel model)
         {
-            var botName = _botConfig.TelegramBotName;
-            return $"https://t.me/{botName}?start=channel_{telegramId}";
-
+           if (model == null)
+            {
+                throw new ArgumentNullException(nameof(model));
+            }
+            if (!IsExistingTelegramChannelByIdAsync(model.Id))
+            {
+                throw new InvalidOperationException($"Telegram user with Id {model.Id} does not exist.");
+            }
+            model.UpdatedAt=DateTime.UtcNow;
+            _dbContext.TelegramChannels.Update(model);
+            await _dbContext.SaveChangesAsync();
+            return model;
         }
-        public async Task<TelegramChannelModel>GetTelegramChannelByChatIdAsync(string chatId)
+
+        public async Task<bool> ValidateTelegramChannelIdAsync(long TelegramChannelChatId, bool isDeleted=false)
         {
-            var existingTelegramChannel=await _dbContext.TelegramChannels.Where(tc=>tc.TelegramId==chatId).FirstOrDefaultAsync();
-            if(existingTelegramChannel==null) throw new Exception("Telegram ChatID is not existing");
-            return existingTelegramChannel;
+           return await _dbContext.TelegramChannels.AnyAsync(tu=>tu.TelegramChannelChatId==TelegramChannelChatId&&tu.isDeleted==isDeleted);
         }
 
-
-
-
+        private bool IsExistingTelegramChannelByIdAsync(Guid id)
+        {
+            return _dbContext.TelegramChannels.Any(tu => tu.Id == id);
+        }
     }
 }
