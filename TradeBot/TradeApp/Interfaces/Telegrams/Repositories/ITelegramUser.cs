@@ -5,6 +5,7 @@ namespace TradeApp.Interface
     public interface ITelegramUser
     {
         Task<List<TelegramUserModel>>GetAllTelegramUserAsync(bool isDeleted=false);
+        Task<TelegramChannelModel>GetTelegramChannelsByTelegramChatIdAsync( long chatId);
         Task<List<TelegramUserModel>>GetTelegramUsersByApplicationUserIdAsync(Guid userId,bool isDeleted=false);
         Task<TelegramUserModel?>GetTelegramUserByIdAsync(Guid id,bool isDeleted=false);
         Task<TelegramUserModel?>GetTelegramUserByTelegramChatIdAsync(long telegramChatId,bool isDeleted=false);

@@ -21,6 +21,7 @@ namespace TradeApp.Models
         public string? ChannelLink {get;set;} =default!;
        public Guid? TradeAccountId {get;set;}
        public TradeAccountModel? TradeAccount {get;set;}
+       
 
     }
 

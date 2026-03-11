@@ -14,6 +14,7 @@ namespace TradeApp.Interface
         Task<TelegramChannelModel>UpdateTelegramChannelAsync(TelegramChannelModel model);
         Task<TelegramChannelModel>TempDeletetTelegramChannelAsync(TelegramChannelModel model);
         Task<TelegramChannelModel>PerDeleteTelegramChannelAsync(TelegramChannelModel model);
+        Task<string>GenerateChannelLinkAsync(string channelname);
         
     }
 

@@ -8,17 +8,20 @@ using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.AspNetCore.Identity;
 using TradeApp.Interface;
+using Telegram.Bot;
 namespace TradeApp.Services
 {
     public class TelegramChannelService : ITelegramChannel
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly ILogger<TelegramChannelService> _logger;
+        private readonly ITelegramBotClient _botClient;
 
-        public TelegramChannelService(ApplicationDbContext dbContext, ILogger<TelegramChannelService> logger)
+        public TelegramChannelService(ApplicationDbContext dbContext, ILogger<TelegramChannelService> logger, ITelegramBotClient botClient)
         {
             _dbContext = dbContext;
             _logger = logger;
+            _botClient=botClient;
 
         }
 
@@ -32,10 +35,18 @@ namespace TradeApp.Services
             {
                 throw new InvalidOperationException($"Telegram user with Id {model.Id} already exists.");
             }
+            model.ChannelLink=await GenerateChannelLinkAsync(model.ChannelName);
             model.CreatedAt = DateTime.UtcNow;
+            
             _dbContext.TelegramChannels.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
+        }
+
+        public async Task<string> GenerateChannelLinkAsync(string channelname)
+        {
+            var inviteLink = await _botClient.CreateChatInviteLink(channelname);
+            return inviteLink.InviteLink;
         }
 
         public async Task<List<TelegramChannelModel>> GetAllTelegramChannelAsync( bool isDeleted = false)
