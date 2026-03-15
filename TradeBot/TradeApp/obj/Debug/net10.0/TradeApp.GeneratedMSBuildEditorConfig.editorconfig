@@ -222,30 +222,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Create.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XENyZWF0ZS5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Delete.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XERlbGV0ZS5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Detail.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XERldGFpbC5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Index.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XEluZGV4LnJhem9y
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Pending.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFBlbmRpbmcucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradeAccountManagement/Update.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkZUFjY291bnRNYW5hZ2VtZW50XFVwZGF0ZS5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/nguye/Documents/TradeBot/TradeBot/TradeApp/Components/TradingView/TradingChart.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFkaW5nVmlld1xUcmFkaW5nQ2hhcnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 

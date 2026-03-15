@@ -10,7 +10,8 @@ using TradeApp.Configuration;
 using TradeApp.Services;
 using Telegram.Bot;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.CodeAnalysis.Options;
+using TradeApp.Routers;
+using TradeApp.Interface;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -20,15 +21,17 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
-
+// inject router
+builder.Services.AddScoped<TelegramChatTypeRouter>();
+builder.Services.AddScoped<ITelegramChatTypesHandler,PrivateChatHandler>();
+builder.Services.AddScoped<ITelegramChatTypesHandler,ChannelHandler>();
 // inject telegram services
-builder.Services.AddScoped<TelegramPrivateChatService>();
-builder.Services.AddScoped<TelegramPrivateChatChannelService>();
+builder.Services.AddScoped<ITelegramUser,TelegramUserService>();
+builder.Services.AddScoped<ITelegramChannel,TelegramChannelService>();
 builder.Services.AddScoped<TelegramChannelService>();
-builder.Services.AddScoped<ApplicationUserChannelService>();
+
 builder.Services.AddScoped<TradeCommandService>();
-builder.Services.AddScoped<TelegramHandleService>();
-builder.Services.AddScoped<TradingViewHandleService>();
+
 // register Dipendency Injections to Projects
 builder.Services.AddScoped<TradeAccountService>();
 

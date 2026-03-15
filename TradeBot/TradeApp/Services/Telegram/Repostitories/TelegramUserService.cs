@@ -57,7 +57,10 @@ namespace TradeApp.Services
             return await _dbContext.TelegramUsers.Where(tu => tu.Id == id && tu.isDeleted == isDeleted).FirstOrDefaultAsync();
         }
 
-
+        public Task<TelegramUserModel?> GetTelegramUserByTelegramChannelChatIdAsync(long telegramChannelChatId, bool isDeleted = false)
+        {
+            return _dbContext.TelegramUsers.Where(u=>u.TelegramChannels.Any(c=>c.TelegramChannelChatId==telegramChannelChatId)).FirstOrDefaultAsync();
+        }
 
         public async Task<TelegramUserModel?> GetTelegramUserByTelegramChatIdAsync(long telegramChatId, bool isDeleted = false)
         {
@@ -132,7 +135,10 @@ namespace TradeApp.Services
             return await _dbContext.TelegramUsers.AnyAsync(tu => tu.TelegramChatId == telegramChatId && tu.isDeleted == isDeleted);
         }
 
-       
+        Task<TelegramChannelModel> ITelegramUser.GetTelegramChannelsByTelegramChatIdAsync(long chatId)
+        {
+            throw new NotImplementedException();
+        }
 
         private bool IsExistingTelegramUserByIdAsync(Guid id)
         {
