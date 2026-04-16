@@ -1,3 +1,76 @@
-@code{
-    public string Symbol {get;set;}=default!;
+@using System.Net.Http.Headers
+@inject IJSRuntime JS
+@if (Symbol == null||TimeFrame == null)
+{
+    <p class="text-center">Please select a symbol to display the chart.</p>
+}
+else
+{
+    <div id="@ContainerId" style="height:@Height%; width:@Width%;"></div>
+}
+@code {
+    [Parameter] public decimal? Height { get; set; } = 100;
+    [Parameter] public decimal? Width { get; set; } = 100;
+    [Parameter] public SymbolModel Symbol { get; set; } = default!;
+
+    [Parameter] public UTCTimezone Timezone { get; set; } = UTCTimezone.London;
+    [Parameter] public Timeframe TimeFrame { get; set; } = Timeframe.D1;
+    [Parameter] public ColorTheme ColorTheme { get; set; } = ColorTheme.Light;
+    [Parameter] public BarStyle BarStyle { get; set; } = BarStyle.Candles;
+    [Parameter] public string? ChartBackgroundColor { get; set; } = "#0F0F0F";
+    [Parameter] public string? GridLineColor { get; set; } = "#2A2A2A";
+
+    [Parameter] public string? Locale { get; set; } = "en";
+  
+    private string ContainerId = $"tradingview-chart-{Guid.NewGuid()}";
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var timeframeStr = TimeFrame.ToString();
+          
+            var timeframeDigit = timeframeStr[0].ToString();
+            string interval = "";
+            switch (timeframeDigit)
+            {
+                case "M":
+                    interval = timeframeStr.Substring(1);
+                    break;
+                case "H":
+                    interval = (Convert.ToInt32(timeframeStr.Substring(1)) * 60).ToString();
+                    break;
+                case "D":
+                    interval = (Convert.ToInt32(timeframeStr.Substring(1)) * 60 * 24).ToString();
+                    break;
+            }
+            string style = timeframeStr.Substring(1);
+            var config = new
+            {
+
+                allow_symbol_change = true,
+                calendar = false,
+                details = false,
+                hide_side_toolbar = true,
+                hide_top_toolbar = false,
+                hide_legend = false,
+                hide_volume = false,
+                hotlist = false,
+                interval = interval,
+                locale = Locale,
+                save_image = true,
+                style = BarStyle.ToString(),
+                symbol = Symbol.TradingViewSymbol,
+                theme = ColorTheme.ToString(),
+                timezone = "Etc / UTC",
+                backgroundColor = ChartBackgroundColor,
+                gridColor = GridLineColor,
+                watchlist = new string[] { },
+                withdateranges = false,
+                compareSymbols = new string[] { },
+                studies = new string[] { },
+                autosize = true
+            };
+            await JS.InvokeVoidAsync("TradingViewInterop.loadAdvanceChart", ContainerId, config);
+        }
+    }
 }

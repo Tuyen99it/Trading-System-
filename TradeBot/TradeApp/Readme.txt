@@ -337,3 +337,35 @@ The sample contains the following authorization handlers:
 ContactIsOwnerAuthorizationHandler: Ensures that a user can only edit their data.
 ContactManagerAuthorizationHandler: Allows managers to approve or reject contacts.
 ContactAdministratorsAuthorizationHandler: Allows administrators to approve or reject contacts and to edit/delete contacts.
+* fix telegram webhook issue:
+{"url":"https://41a2-113-189-185-78.ngrok-free.app/api/update","has_custom_certificate":false,"pending_update_count":6,"ip_address":"3.125.209.94","last_error_date":1773847771,"last_error_message":"Wrong response from the webhook: 502 Bad Gateway","last_synchronization_error_date":1773807561,"max_connections":40,"allowed_updates":null}
+
+6. Authentication
+- Blaser and API server can not auhtomatically forward cookie/JWT token between, so Blaser can not access to api when use "Authorine"
+- To access api data, have to config auto forward cookie/JWT token at server
+Solution: Enable cookie forwarding
+builder.Services.AddHttpClient("Api", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:5095/");
+})
+.ConfigurePrimaryHttpMessageHandler(() =>
+{
+    return new HttpClientHandler
+    {
+        UseCookies = true,
+        CookieContainer = new CookieContainer()
+    };
+});
+at blaser side:
+@inject IHttpClientFactory Factory
+var http = Factory.CreateClient("Api");
+await http.GetAsync("api/telegram/get-webhook-info");
+7. Get Symbol from MT5 
+1. Fetch ALL symbols from MT5 (Best free method)
+
+You need to use the MetaTrader5 Manager/Terminal API (via DLL or bridge).
+
+🔹 Option A: Using MetaTrader5 .NET wrapper (popular approach)
+Install package
+dotnet add package MetaTrader5
+C# Code: Get all symbols

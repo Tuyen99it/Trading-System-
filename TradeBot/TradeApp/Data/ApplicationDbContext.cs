@@ -20,6 +20,7 @@ public class ApplicationDbContext
     public DbSet<PositionModel> Positions { get; set; } = default!;
     public DbSet<PositionPartialCloseModel> PositionPartialCloses { get; set; } = default!;
     public DbSet<PositionCloseModel> PositionCloses { get; set; } = default!;
+    public DbSet<SymbolModel> Symbols { get; set; } = default!;
 
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
@@ -41,6 +42,17 @@ public class ApplicationDbContext
 
     private void ConfigurationPositionClose(ModelBuilder builder)
     {
+         builder.Entity<PositionCloseModel>(entity =>
+    {
+        entity.Property(p => p.ClosedLotSize).HasPrecision(18, 8);
+        entity.Property(p => p.ClosePrice).HasPrecision(18, 8);
+        entity.Property(p => p.GrossProfit).HasPrecision(18, 8);
+        entity.Property(p => p.Swap).HasPrecision(18, 8);
+        entity.Property(p => p.Commission).HasPrecision(18, 8);
+        entity.Property(p => p.NetProfit).HasPrecision(18, 8);
+
+    });
+
         builder.Entity<PositionCloseModel>().HasKey(pc => pc.Id);
 
     }
@@ -48,30 +60,46 @@ public class ApplicationDbContext
     private void ConfigurationPositionParticalClose(ModelBuilder builder)
     {
         builder.Entity<PositionPartialCloseModel>().HasKey(pc => pc.Id);
+        builder.Entity<PositionPartialCloseModel>(entity =>
+   {
+       entity.Property(p => p.ClosedLotSize).HasPrecision(18, 8);
+       entity.Property(p => p.PartialLotSize).HasPrecision(18, 8);
+       entity.Property(p => p.ClosePrice).HasPrecision(18, 8);
+       entity.Property(p => p.Profit).HasPrecision(18, 8);
+   });
     }
 
     private void ConfigurationPosition(ModelBuilder builder)
     {
+
         builder.Entity<PositionModel>().HasKey(p => p.Id);
+      
         builder.Entity<PositionModel>()
                  .HasMany(p => p.Closes)
                  .WithOne(c => c.Position)
                  .HasForeignKey(c => c.PositionId)
-                 .OnDelete(DeleteBehavior.Cascade);
+                 .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<PositionModel>()
                 .HasMany(p => p.PartialCloses)
                 .WithOne(pc => pc.Position)
                 .HasForeignKey(pc => pc.PositionId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
     }
 
     private void ConfigurationTradeStatus(ModelBuilder builder)
     {
-         builder.Entity<TradeStatusModel>().HasKey(tc => tc.Id);
+        builder.Entity<TradeStatusModel>().HasKey(tc => tc.Id);
     }
 
     private void ConfigurationTakeProfit(ModelBuilder builder)
+    
     {
+          builder.Entity<TakeProfitModel>(entity =>
+    {
+        entity.Property(p => p.Price).HasPrecision(18, 8);
+      
+
+    });
         builder.Entity<TakeProfitModel>().HasKey(tp => tp.Id);
     }
 
@@ -81,17 +109,17 @@ public class ApplicationDbContext
                      .HasMany(user => user.TelegramUser)
                      .WithOne(tUser => tUser.User)
                      .HasForeignKey(tUser => tUser.UserId)
-                     .OnDelete(DeleteBehavior.Cascade);
+                     .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<ApplicationUser>()
                   .HasMany(user => user.TradeAccounts)
                   .WithOne(tradeAccount => tradeAccount.User)
                   .HasForeignKey(tradeAccount => tradeAccount.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<ApplicationUser>()
                   .HasMany(user => user.TelegramChannels)
                   .WithOne(tc => tc.User)
                   .HasForeignKey(tc => tc.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.NoAction);
 
 
     }
@@ -103,7 +131,7 @@ public class ApplicationDbContext
 
                         .WithOne(tc => tc.TelegramUser)
                         .HasForeignKey(tc => tc.TelegramUserId)
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
     }
     private void ConfigurationTelegramChannel(ModelBuilder builder)
     {
@@ -113,29 +141,37 @@ public class ApplicationDbContext
                         .HasOne(c => c.TradeAccount)
                         .WithOne(ta => ta.TelegramChannel)
                         .HasForeignKey<TradeAccountModel>(ta => ta.TelegramChannelId)// 1-1 relationship with TradeAccountModel
-                        .OnDelete(DeleteBehavior.Cascade);
-       
+                        .OnDelete(DeleteBehavior.NoAction);
+
 
     }
 
     private void ConfigurationTradeCommand(ModelBuilder builder)
     {
+        
         builder.Entity<TradeCommandModel>().HasKey(c => c.Id);
+        builder.Entity<TradeCommandModel>(entity =>
+    {
+        entity.Property(p => p.StopLoss).HasPrecision(18, 8);
+         entity.Property(p => p.Risk).HasPrecision(18, 8);
+      
+
+    });
         builder.Entity<TradeCommandModel>()
             .HasMany(x => x.TakeProfits)
             .WithOne(x => x.TradeCommand)
             .HasForeignKey(x => x.TradeCommandId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<TradeCommandModel>()
             .HasMany(x => x.TradeStatuses)
             .WithOne(x => x.TradeCommand)
             .HasForeignKey(x => x.TradeCommandId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<TradeCommandModel>()
             .HasMany(x => x.Positions)
             .WithOne(x => x.TradeCommand)
             .HasForeignKey(x => x.TradeCommandId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 
 
@@ -147,12 +183,12 @@ public class ApplicationDbContext
                         .HasMany(ta => ta.TradeCommands)
                         .WithOne(tc => tc.TradeAccount)
                         .HasForeignKey(tc => tc.TradeAccountId)
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
         builder.Entity<TradeAccountModel>()
                        .HasMany(ta => ta.Positions)
                        .WithOne(p => p.TradeAccount)
                        .HasForeignKey(p => p.TradeAccountId)
-                       .OnDelete(DeleteBehavior.Cascade);
+                       .OnDelete(DeleteBehavior.NoAction);
 
     }
 

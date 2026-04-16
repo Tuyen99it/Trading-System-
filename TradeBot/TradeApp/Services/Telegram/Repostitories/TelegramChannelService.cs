@@ -1,12 +1,6 @@
 using TradeApp.Models;
 using TradeApp.Data;
-using TradeApp.Configuration;
 using Microsoft.EntityFrameworkCore;
-using System.Diagnostics;
-using Microsoft.Extensions.Options;
-using System.Runtime.CompilerServices;
-using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.AspNetCore.Identity;
 using TradeApp.Interface;
 using Telegram.Bot;
 namespace TradeApp.Services
@@ -68,9 +62,9 @@ namespace TradeApp.Services
 
        
 
-        public async Task<List<TelegramChannelModel>> GetTelegramChannelsByApplicationUserIdAsync(Guid userId, bool isDeleted = false)
+        public async Task<List<TelegramChannelModel>> GetTelegramChannelsByApplicationUserIdAsync(string userId, bool isDeleted = false)
         {
-            return await _dbContext.TelegramChannels.Where(tu => tu.UserId == userId && tu.isDeleted == isDeleted).ToListAsync();
+            return await _dbContext.TelegramChannels.Where(tu => tu.UserId==userId && tu.isDeleted == isDeleted).ToListAsync();
         }
 
        
@@ -85,9 +79,9 @@ namespace TradeApp.Services
              return await _dbContext.TelegramChannels.Where(tu => tu.TelegramUserId == telegramUserId && tu.isDeleted == isDeleted).ToListAsync();
         }
 
-        public async Task<bool> LinkedTelegramChatWithApplicationUserAsync(long TelegramChannelId, Guid userId)
+        public async Task<bool> LinkedTelegramChatWithApplicationUserAsync(long TelegramChannelId, string userId)
         {
-            return await _dbContext.TelegramChannels.Where(tu => tu.TelegramChannelChatId == TelegramChannelId && tu.UserId == userId).FirstOrDefaultAsync() != null;
+            return await _dbContext.TelegramChannels.Where(tu => tu.TelegramChannelChatId == TelegramChannelId && tu.UserId ==userId).FirstOrDefaultAsync() != null;
 
         }
 

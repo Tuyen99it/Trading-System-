@@ -2,6 +2,7 @@ using TradeApp.Models;
 using TradeApp.Data;
 using Microsoft.EntityFrameworkCore;
 using TradeApp.Interface;
+using System.Net.Sockets;
 namespace TradeApp.Services
 {
     public class TradeCommandService : ITradeCommand
@@ -60,6 +61,18 @@ namespace TradeApp.Services
             return await _dbContext.TradeCommands.Where(ta => ta.isDeleted == isDeleted && ta.CurrentStatus == currentStatus).ToListAsync(); ;
         }
 
+        public async Task<List<TradeCommandModel>> GetTradeCommandsByTradeAccountIdAndStatusAsync(Guid tradeAccountId, int limit, Status status, bool isDeleted = false)
+        {
+           
+            return await _dbContext.TradeCommands
+            .AsNoTracking()// improve perforamnce ( read-only)
+            .Where(tc=> tc.TradeAccountId==tradeAccountId && tc.CurrentStatus==status &&tc.isDeleted==false)
+            .OrderBy(tc=>tc.CreatedAt)
+            .Take(limit)
+            .ToListAsync();
+        
+        }
+
         public async  Task<List<TradeCommandModel>> GetTradeCommandsByTradeAccountIdAsync(Guid tradeAccountId, bool isDeleted = false)
         {
              return await _dbContext.TradeCommands.Where(ta => ta.isDeleted == isDeleted&&ta.TradeAccountId==tradeAccountId).ToListAsync();
@@ -107,6 +120,8 @@ namespace TradeApp.Services
             {
                 throw new InvalidOperationException($"Telegram user with Id {model.Id} does not exist.");
             }
+            model.CurrentStatus=status;
+            model.UpdatedAt=DateTime.Now;
             model.TradeStatuses.Add(new TradeStatusModel { Id = Guid.NewGuid(), Status = status, Time = DateTime.UtcNow });
             _dbContext.TradeCommands.Update(model);
             await _dbContext.SaveChangesAsync();

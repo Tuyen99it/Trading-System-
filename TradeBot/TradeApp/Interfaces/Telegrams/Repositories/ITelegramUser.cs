@@ -6,7 +6,7 @@ namespace TradeApp.Interface
     {
         Task<List<TelegramUserModel>>GetAllTelegramUserAsync(bool isDeleted=false);
         Task<TelegramChannelModel>GetTelegramChannelsByTelegramChatIdAsync( long chatId);
-        Task<List<TelegramUserModel>>GetTelegramUsersByApplicationUserIdAsync(Guid userId,bool isDeleted=false);
+        Task<List<TelegramUserModel>>GetTelegramUsersByApplicationUserIdAsync(string userId,bool isDeleted=false);
         Task<TelegramUserModel?>GetTelegramUserByIdAsync(Guid id,bool isDeleted=false);
         Task<TelegramUserModel?>GetTelegramUserByTelegramChatIdAsync(long telegramChatId,bool isDeleted=false);
         Task<TelegramUserModel?>GetTelegramUserByTelegramChannelChatIdAsync(long telegramChannelChatId,bool isDeleted=false);
@@ -15,7 +15,7 @@ namespace TradeApp.Interface
         Task<TelegramUserModel>TempDeletetTelegramUserAsync(TelegramUserModel model);
         Task<TelegramUserModel>PerDeleteTelegramUserAsync(TelegramUserModel model);
         Task<bool>ValidateTelegramChatIdAsync(long telegramChatId,bool isDeleted=false);
-        Task<bool>LinkedTelegramChatWithApplicationUserAsync(long telegramChatId,Guid applicationUserId);
+        Task<bool>LinkedTelegramChatWithApplicationUserAsync(long telegramChatId,string applicationUserId);
     }
 
 }

@@ -1,0 +1,54 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using TradeApp.Interface
+@using TradeApp.Models
+@using TradeApp.Components
+@inject ISymbol _symbolService;
+@inject ITradeAccount _tradeAccountService;
+<div class="d-@(Display) d-md-none">
+<div class="container">
+    <EditForm Model=Model>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label">Please use desktop to access this feature</label>
+                <InputText class="form-control" />
+            </div>
+        </div>
+        <div class="show-account">
+                @foreach (var account in TradeAccounts)
+                {
+                    <div class="row g-3">
+                        <div class="col" @onclick=" () =>OnSelectAsync(account.Id)">@account.TelegramChannel.ChannelName</div>
+
+                            
+                    </div>
+                }
+            </div>
+    </EditForm>
+</div>
+</div>
+@code {
+    [Parameter]
+    public EventCallback<TradeAccountSelectorModel> OnSearch { get; set; }
+    [Parameter]
+    public string Display { get; set; } = "none";
+    [Parameter]
+    public string AppUserId { get; set; } = default!;
+    private TradeAccountSelectorModel Model { get; set; } = new TradeAccountSelectorModel();
+    private List<TradeAccountModel> TradeAccounts { get; set; } = new List<TradeAccountModel>();
+    private List<TradeAccountModel> TradeAccountsSearched{ get; set; } = new List<TradeAccountModel>();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        TradeAccounts = await _tradeAccountService.GetTradeAccountsByApplicationUserIdAsync(AppUserId);
+        TradeAccountsSearched=TradeAccounts;
+    }
+    public async Task OnSelectAsync(Guid Id)
+    { 
+        var TradeAccountSelected=new TradeAccountSelectorModel{
+            TradeAccountId=Id,
+            Display="none",
+            AlertMessage="none"
+        };
+        await OnSearch.InvokeAsync(TradeAccountSelected);
+    }
+}

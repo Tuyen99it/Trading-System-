@@ -1,7 +1,138 @@
 ﻿@page "/"
+@using Microsoft.Extensions.Options
+@using global::Telegram.Bot
+@using global::Telegram.Bot.Types
+@using TradeApp.Configuration
+@using System.Net.Http.Json
+@rendermode InteractiveServer
+@inject HttpClient Http
+@inject ITelegramBotClient BotClient
+@inject IOptions<BotConfiguration> botConfig
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Telegram Webhook Control</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Telegram Webhook Control</h1>
+<div>
+    <h4><span>Current Telegram Webhook Listener Status: </span><span
+        class="@(string.IsNullOrEmpty(TelegramWebhookInfo?.Url) ? "text-danger" : "text-success")">
+        @(string.IsNullOrEmpty(TelegramWebhookInfo?.Url) ? "InActive" : "Active")</span></h4>
 
-Welcome to your new app.
+        <div class="mt-2">
+            <button class="btn btn-primary" @onclick="ActivateTelegramListenerWebhookAsync" disabled="@isLoading">
+                @(isLoading ? "Processing..." : "Activate")
+            </button>
+
+            <button class="btn btn-secondary" @onclick="DeactivateTelegramListenerWebhookAsync" disabled="@isLoading">
+                @(isLoading ? "Processing..." : "Deactivate")
+            </button>
+            <button class="btn btn-white border" @onclick="ShowWebhookInfo" disabled="@isLoading">
+                @(isShowingWebhookInfo ? "Hide Webhook Info" : "Show Webhook Info")
+            </button>
+    
+        </div>
+        
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <p class="mt-2 text-info">@message</p>
+        }
+    </div>
+    @if (isShowingWebhookInfo && TelegramWebhookInfo != null)
+    {
+        <div class="mt-4">
+            <h5>Webhook Information:</h5>
+            <ul>
+                <li><strong>URL:</strong> @TelegramWebhookInfo.Url</li>
+                <li><strong>Has Custom Certificate:</strong> @TelegramWebhookInfo.HasCustomCertificate</li>
+                <li><strong>Pending Update Count:</strong> @TelegramWebhookInfo.PendingUpdateCount</li>
+                <li><strong>Last Error Message:</strong> @TelegramWebhookInfo.LastErrorMessage</li>
+                <li><strong>Last Error Date:</strong> @(TelegramWebhookInfo.LastErrorDate != null ?
+                                TelegramWebhookInfo.LastErrorDate.Value.ToString("g") : "N/A")</li>
+                </ul>
+            </div>
+        }
+
+@code {
+
+    public WebhookInfo TelegramWebhookInfo { get; set; } = new WebhookInfo();
+    private BotConfiguration _botConfig => botConfig.Value;
+    private bool isShowingWebhookInfo = false;
+   
+    private bool isLoading = false;
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadWebhookInfo();
+        isShowingWebhookInfo = false;
+    }
+    private async Task LoadWebhookInfo()
+    {
+        try
+        {
+            TelegramWebhookInfo = await BotClient.GetWebhookInfo();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error loading webhook info: {ex.Message}";
+        }
+    }
+    private async Task ShowWebhookInfo()
+    {
+        await LoadWebhookInfo();
+        isShowingWebhookInfo = !isShowingWebhookInfo;
+
+              
+          
+    }
+
+    private async Task ActivateTelegramListenerWebhookAsync()
+    {
+        isLoading = true;
+        message = "";
+
+        try
+        {
+            Console.WriteLine("Attempting to activate Telegram webhook");
+            var webhookUrl = $"{_botConfig.ServerDomain}/api/telegram/update";
+            Console.WriteLine($"Setting webhook URL to: {webhookUrl}");
+            await BotClient.SetWebhook(webhookUrl);
+            Console.WriteLine("Set webhook successfully");
+            await LoadWebhookInfo();
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeactivateTelegramListenerWebhookAsync()
+    {
+        isLoading = true;
+        message = "";
+
+        try
+        {
+            Console.WriteLine("Attempting to deactivate Telegram webhook");
+            await BotClient.DeleteWebhook();
+            await Task.Delay(1000); // 🔥 give Telegram time
+
+            await LoadWebhookInfo(); // ✅ THIS IS WHAT YOU MISSED
+            
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+}
+

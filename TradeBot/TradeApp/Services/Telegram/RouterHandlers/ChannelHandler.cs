@@ -6,7 +6,6 @@ using Telegram.Bot.Types.ReplyMarkups;
 using Telegram.Bot.Types.Enums;
 using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
 
 namespace TradeApp.Services
 {
@@ -25,22 +24,20 @@ namespace TradeApp.Services
             _tradeCommandService = tradeCommandService;
         }
 
-        public async Task HandleAsync(Telegram.Bot.Types.Update update)
+        public async Task<bool> HandleAsync(Telegram.Bot.Types.Update update)
         {
-            if (update.MyChatMember == null || update.ChannelPost == null) return;
+            if (update.MyChatMember == null || update.ChannelPost == null) return false;
             if (update.MyChatMember != null)
             {
                 await HandleMyChatMemberAsync(update);
-                return;
+                return true;
             }
             if (update.ChannelPost != null)
             {
                 await HandleChannelPostAsync(update);
-                return;
+                return true;
             }
-
-            return;
-
+            return false;
         }
 
         private async Task HandleChannelPostAsync(Update update)
@@ -122,7 +119,6 @@ namespace TradeApp.Services
                     Id=Guid.NewGuid(),
                     Status=Status.CREATED,
                     Time=DateTime.UtcNow,
-                    TradeCommandId=tradeSignal.Id
                 }
             };
             var createdTradeCommand = await _tradeCommandService.CreateTradeCommandAsync(tradeSignal);
@@ -366,7 +362,8 @@ namespace TradeApp.Services
             {
                 Id = Guid.NewGuid(),
                 ChannelName = update?.MyChatMember?.Chat.Title ?? update?.ChannelPost?.Chat?.Title ?? "No title",
-                UserId = user.UserId,
+                TelegramUserId = user.Id,
+                UserId=user.UserId,
                 TelegramChannelChatId = channelId,
             };
             var createdTelegramChannel = await _telegramChannelService.CreateTelegramChannelAsync(newTelegramChannel);

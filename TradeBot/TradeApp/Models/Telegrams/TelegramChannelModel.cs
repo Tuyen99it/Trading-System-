@@ -12,7 +12,7 @@ namespace TradeApp.Models
         public string ChannelName { get; set; } =default!;
         public Guid TelegramUserId {get;set;}
         public TelegramUserModel TelegramUser {get;set;}=default!;
-         public Guid UserId {get;set;}
+        public string? UserId {get;set;}
         public ApplicationUser User {get;set;}=default!;
         public long TelegramChannelChatId {get;set;} =default!;
         public bool isDeleted { get; set; } = false;

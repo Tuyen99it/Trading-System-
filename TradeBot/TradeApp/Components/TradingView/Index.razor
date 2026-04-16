@@ -1,0 +1,20 @@
+@page "/trading-view"
+@using TradeApp.Components.Ultilities
+
+<Breadcrum />
+<h2>Trading Information</h2>
+@* Use EventCallback to get the selected symbol and time frame *@
+<TradingSearchingDesktop  OnSearch="HandleSearch"  />
+<TradingChart />
+@code {
+    public Guid SelectedTradeAccountId { get; set; }
+    public SymbolModel? SelectedSymbol { get; set; }
+    public Timeframe? SelectedTimeFrame { get; set; }
+
+    private void HandleSearch(TradingSearchingModel model)
+    {
+       SelectedSymbol=model.Symbol;
+       SelectedTimeFrame=model.TimeFrame;
+       SelectedTradeAccountId = model.TradeAccountId;
+    }
+}

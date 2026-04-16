@@ -1,0 +1,124 @@
+@using Microsoft.CodeAnalysis.Options
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@using TradeApp.Dtos
+@using TradeApp.Interface
+@using TradeApp.Services
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@* @typeparam TItem *@
+@inject ITradeAccount _tradeAccountService;
+@inject ISymbol _symbolService;
+@inject UserManager<ApplicationUser> _userManager;
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using TradeApp.Components.TradingView
+<!-- TradingViewDesktop.razor -->
+<div class="d-none d-md-block">
+    <h4 class="mb-4">Search for Trading Information</h4>
+    <EditForm Model=Model>
+        <div class="row g-3">
+
+            <!-- Field -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Channel name</label>
+                <InputSelect class="form-select" @bind-Value="Model.TradeAccountId">
+                    @if (TradeAccounts == null || !TradeAccounts.Any())
+                    {
+                        <option value="">No channels available</option>
+                    }
+                    else
+                    {
+                        <option value="">Select a channel</option>
+                        @foreach (var account in TradeAccounts)
+                        {
+                            <option value="@account.Id">@account.TelegramChannel.ChannelName</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Symbol</label>
+                <input class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Time frame</label>
+                <input class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Bit</label>
+                <input class="form-control" />
+            </div>
+
+            <!-- Row 2 -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Ask</label>
+                <input class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Default Risk</label>
+                <input class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Mt5 Status</label>
+                <input class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label">Tick Size</label>
+                <input class="form-control" />
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+
+    public bool Status { get; set; } = false;
+    public bool MT5Status { get; set; } = false;
+    private ApplicationUser? CurrentUser { get; set; }
+    private List<TradeAccountModel> TradeAccounts { get; set; } = new List<TradeAccountModel>();
+    public TradingSearchingModel Model { get; set; } = new TradingSearchingModel();
+    // Use EventCallBackt to pass symbol selected and time frame to TradingChart
+    public EventCallback<TradingSearchingModel> OnSearch { get; set; }
+    public string AlertMessage { get; set; } = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+       await LoadCurrentUserAsync();
+    }
+    private async Task OnSubmit()
+    {
+        var searchModel = new TradingSearchingModel
+        {
+            TradeAccountId = Model.TradeAccountId,
+            Symbol = Model.Symbol,
+            TimeFrame = Model.TimeFrame
+        };
+        await OnSearch.InvokeAsync(searchModel);
+    }
+    private async Task LoadCurrentUserAsync()
+    {
+        // get LoginUserId
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user == null || !user.Identity.IsAuthenticated)
+        {
+            AlertMessage = "Please login to view your channels.";
+        }
+        if (user.Identity.IsAuthenticated)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            CurrentUser = await _userManager.FindByIdAsync(userId);
+           
+        }
+    }
+    private async Task LoadSymbolsAsync()
+    {
+        // Load symbols for the symbol input field
+    }
+
+
+}

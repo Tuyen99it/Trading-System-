@@ -12,8 +12,9 @@ namespace TradeApp.Routers
             // IEnumerable<ITelegramChatTypesHandler> handlers is automatically injected by the DI container when we register the same inteface for multiple implementations
             _routers=handlers.ToDictionary(x=>x.Command.ToLower());
         }
-        public async Task RouteAsync(Update update)
+        public async Task<bool> RouteAsync(Update update)
         {
+            Console.WriteLine("Come to telegram router");
             string command;
             if (update.Message != null )
             {
@@ -29,12 +30,14 @@ namespace TradeApp.Routers
             }
             else
             {
-                return;
+                return false;
             }
             if(_routers.TryGetValue(command, out var handler))
             {
                 await handler.HandleAsync(update);
+                return true;
             }
+            return false;
         }
     }
 

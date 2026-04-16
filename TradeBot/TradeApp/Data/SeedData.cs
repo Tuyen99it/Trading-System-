@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TradeApp.Models;
 namespace TradeApp.Data
 {
     public class SeedData
@@ -36,7 +37,7 @@ namespace TradeApp.Data
             }
             var roles = new List<IdentityRole>()
             {
-                new IdentityRole{Name="SupperAdmin"},
+                new IdentityRole{Name="SuperAdmin"},
                 new IdentityRole{Name="Admin"},
                 new IdentityRole{Name="User"},
 
@@ -51,15 +52,15 @@ namespace TradeApp.Data
         private static async Task<string> EnsureUser(IServiceProvider serviceProvider,
                                                 string testUserPw, string UserName)
         {
-            var userManager = serviceProvider.GetService<UserManager<IdentityUser>>();
+            var userManager = serviceProvider.GetService<UserManager<ApplicationUser>>();
             if (userManager == null)
             {
-                throw new Exception ("userManager is null");
+                throw new Exception("userManager is null");
             }
             var user = await userManager.FindByNameAsync(UserName);
             if (user == null)
             {
-                user = new IdentityUser
+                user = new ApplicationUser
                 {
                     UserName = UserName,
                     EmailConfirmed = true
@@ -90,11 +91,11 @@ namespace TradeApp.Data
                 IR = await roleManager.CreateAsync(new IdentityRole(role));
             }
 
-            var userManager = serviceProvider.GetService<UserManager<IdentityUser>>();
+            var userManager = serviceProvider.GetService<UserManager<ApplicationUser>>();
 
             if (userManager == null)
             {
-               throw new Exception("userManager is null");
+                throw new Exception("userManager is null");
             }
 
             var user = await userManager.FindByIdAsync(uid);
@@ -109,6 +110,33 @@ namespace TradeApp.Data
             return IR;
 
         }
-        
+        public static async Task<bool> SeedSymbolsData(IServiceProvider serviceProvider)
+        {
+            var context = serviceProvider.GetService<ApplicationDbContext>();
+            if (context == null)
+            {
+                throw new Exception("ApplicationDbContext is null");
+            }
+            if (context.Symbols.Any())
+            {
+                Console.WriteLine("Symbols data already exists, skipping seeding.");
+                return true;// DB has been seeded
+            }
+            var symbols = new List<SymbolModel>()
+            {
+                new SymbolModel{Symbol="XAUUSD",Description="Gold vs US Dollar",MT5Symbol="XAUUSD",TradingViewSymbol="OANDA:XAUUSD"},
+                new SymbolModel{Symbol="EURUSD",Description="Euro vs US Dollar",MT5Symbol="EURUSD",TradingViewSymbol="OANDA:EURUSD"},
+                new SymbolModel{Symbol="GBPUSD",Description="British Pound vs US Dollar",MT5Symbol="GBPUSD",TradingViewSymbol="OANDA:GBPUSD"},
+                new SymbolModel{Symbol="USDJPY",Description="US Dollar vs Japanese Yen",MT5Symbol="USDJPY",TradingViewSymbol="OANDA:USDJPY"},
+                new SymbolModel{Symbol="AUDUSD",Description="Australian Dollar vs US Dollar",MT5Symbol="AUDUSD",TradingViewSymbol="OANDA:AUDUSD"},
+
+            };
+            context.Symbols.AddRange(symbols);
+            await context.SaveChangesAsync();
+            Console.WriteLine("Symbols data seeded successfully.");
+            return true;
+        }
+
     }
+   
 }

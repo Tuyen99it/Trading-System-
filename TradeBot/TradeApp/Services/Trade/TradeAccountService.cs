@@ -53,9 +53,9 @@ namespace TradeApp.Services
             return await _dbContext.TradeAccounts.Where(tu => tu.TelegramChannel.TelegramChannelChatId == telegramChannelChatId && tu.isDeleted == isDeleted).FirstOrDefaultAsync();
         }
 
-        public async Task<List<TradeAccountModel>> GetTradeAccountsByApplicationUserIdAsync(Guid userId, bool isDeleted = false)
+        public async Task<List<TradeAccountModel>> GetTradeAccountsByApplicationUserIdAsync(string userId, bool isDeleted = false)
         {
-            return await _dbContext.TradeAccounts.Where(tu => tu.UserId == userId && tu.isDeleted == isDeleted).ToListAsync();
+            return await _dbContext.TradeAccounts.Where(tu => tu.UserId == userId && tu.isDeleted == isDeleted).Include(ta => ta.TelegramChannel).ToListAsync();
         }
 
 

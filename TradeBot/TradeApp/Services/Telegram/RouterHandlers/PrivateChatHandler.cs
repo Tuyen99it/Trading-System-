@@ -20,23 +20,30 @@ namespace TradeApp.Services
             _telegramChannelService = telegramChannelService;
         }
 
-        public async Task HandleAsync(Update update)
+        public async Task<bool> HandleAsync(Update update)
         {
-            if (update.Message == null) return;
+            Console.WriteLine("Come to Private handle");
+            if (update.Message == null) return false;
             var telegramUser=await ValidateTelegramChatIdAsync(update.Message.Id);
+            Console.WriteLine("Come to Private handle");
             if (telegramUser == null)
             {
                 await SendUserNotRegisteredMessageAsync(update);
-                return;
+                return true;
             }
             await PrivateMessageHandlerAsync(update, telegramUser);
+            return true;
            
         }
-        private async Task<TelegramUserModel> ValidateTelegramChatIdAsync(long telegramChatId)
+        private async Task<TelegramUserModel?> ValidateTelegramChatIdAsync(long telegramChatId)
         {
             if (telegramChatId == 0) throw new Exception("Invalid Telegram Chat Id");
             var user = await _telegramUserService.GetTelegramUserByTelegramChatIdAsync(telegramChatId);
-            if (user == null) throw new Exception("Telegram User not found");
+            if (user == null)
+            {
+                Console.WriteLine("User not found for Telegram Chat Id: " + telegramChatId);
+                return null;
+            }
             return user;
         }
         private async Task SendUserNotRegisteredMessageAsync(Update update)

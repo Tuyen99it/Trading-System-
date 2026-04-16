@@ -19,6 +19,8 @@ namespace TradeApp.Models
         public decimal Risk { get; set; }
         public TradeType TradeType { get; set; }
         public Status CurrentStatus {get;set;}
+        public DateTime CreatedAt {get;set;}=DateTime.Now;
+        public DateTime UpdatedAt {get;set;}
 
 
         public ICollection<TakeProfitModel> TakeProfits { get; set; }= new List<TakeProfitModel>();
@@ -74,8 +76,7 @@ namespace TradeApp.Models
     public enum Status
     {
         CREATED, // status after  trade command is created
-        MT5ONGOING, // status trade command is executing  at MT5
-        EXECUTTING,    // status trade command is executing at broker
+        EXECUTING,    // status trade command is executing at broker
         STOPPED, // status trade command is stopped by user
         ERROR, // status trade command is error
         ALL

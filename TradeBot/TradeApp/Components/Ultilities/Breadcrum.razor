@@ -1,0 +1,39 @@
+@using Microsoft.AspNetCore.Mvc
+@using System.Globalization
+@inject NavigationManager Nav
+<nav aria-label="bread-crumb">
+    <ol class=breadcrumb>
+        @foreach (var segment in segments)
+        {
+            <li class="breadcrumb-item @(segment.IsLast ? "active" : "")">
+                @if (!segment.IsLast)
+                {
+                    <NavLink href="@segment.Url">@segment.Text</NavLink>
+                }
+                else
+                {
+                    @segment.Text
+                }
+            </li>
+        }
+    </ol>
+</nav>
+@code {
+    private List<(string Text, string Url, bool IsLast)> segments = new();
+    protected override void OnInitialized()
+    {
+        var uri = Nav.Uri.Replace(Nav.BaseUri, "");
+        var parts = uri.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        string current = "";
+        for (int i = 0; i < parts.Length; i++)
+        {
+            current += "/" + parts[i];
+            string text=CultureInfo.CurrentCulture.TextInfo.ToTitleCase(parts[i]);
+            segments.Add((
+                Text: text,
+                Url: current,
+                IsLast: i == parts.Length - 1
+            ));
+        }
+    }
+}

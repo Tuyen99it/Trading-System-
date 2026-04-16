@@ -1,12 +1,6 @@
 using TradeApp.Models;
 using TradeApp.Data;
-using TradeApp.Configuration;
 using Microsoft.EntityFrameworkCore;
-using System.Diagnostics;
-using Microsoft.Extensions.Options;
-using System.Runtime.CompilerServices;
-using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.AspNetCore.Identity;
 using TradeApp.Interface;
 namespace TradeApp.Services
 {
@@ -68,18 +62,20 @@ namespace TradeApp.Services
         }
 
        
-        public async Task<List<TelegramUserModel>> GetTelegramUsersByApplicationUserIdAsync(Guid userId, bool isDeleted = false)
+        public async Task<List<TelegramUserModel>> GetTelegramUsersByApplicationUserIdAsync(string userId, bool isDeleted = false)
         {
-            return await _dbContext.TelegramUsers.Where(tu => tu.UserId == userId && tu.isDeleted == isDeleted).ToListAsync();
+            return await _dbContext.TelegramUsers.Where(tu => tu.UserId == userId.ToString() && tu.isDeleted == isDeleted).ToListAsync();
         }
 
         
 
-        public async Task<bool> LinkedTelegramChatWithApplicationUserAsync(long telegramChatId, Guid userId)
+        public async Task<bool> LinkedTelegramChatWithApplicationUserAsync(long telegramChatId, string userId)
         {
-            return await _dbContext.TelegramUsers.Where(tu => tu.TelegramChatId == telegramChatId && tu.UserId == userId).FirstOrDefaultAsync() != null;
+            return await _dbContext.TelegramUsers.Where(tu => tu.TelegramChatId == telegramChatId && tu.UserId == userId.ToString()).FirstOrDefaultAsync() != null;
 
         }
+
+
 
         public async Task<TelegramUserModel> PerDeleteTelegramUserAsync(TelegramUserModel model)
         {

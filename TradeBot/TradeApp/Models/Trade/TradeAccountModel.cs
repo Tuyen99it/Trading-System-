@@ -12,7 +12,7 @@ namespace TradeApp.Models
         public Guid TelegramChannelId {get;set;}=default!;
         public TelegramChannelModel TelegramChannel {get;set;}=default!;
 
-        public Guid UserId { get; set; } = default!;
+        public string UserId { get; set; } = default!;
         public ApplicationUser User { get; set; } = default!;
         public string? WebhookUrlConnection { get; set; }
         public string? MT5UrlConnection { get; set; }
